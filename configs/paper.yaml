@@ -1,0 +1,19 @@
+extends: pilot.yaml
+datasets: [Movies, Toys, Grocery, ele-fashion]
+arms: [frozen, same_init, diverse_init]
+# The Ele-fashion release supplies aligned CLIP features for the frozen arm.
+frozen_only: [ele-fashion]
+seeds: [42, 43, 44, 45, 46]
+split: test
+report_root: reports/paper
+interventions: [swap, drop, hard]
+rates: [0.1, 0.3, 0.5]
+random_graph: true
+lora:
+  backbone: distilroberta-base
+  revision: fb53ab8802853c8e4fbdbcd0529f21fc6f459b2b
+  rank: 8
+  max_length: 128
+  batch_size: 12
+  epochs: 2
+  lr: 0.0001
