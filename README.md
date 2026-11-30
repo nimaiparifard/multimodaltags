@@ -78,6 +78,166 @@ The [independent baseline suite](baselines/README.md) runs classical, spectral,
 and multimodal models on the same Movies split. It also exposes the undirected
 graph and joint VLM representation controls as separate runs.
 
+## Movies benchmark results
+
+### Full Movies baseline comparison
+
+Each cell shows mean test **Accuracy / Macro-F1 (%)** across model seeds 42?44. The main comparison uses the released directed Movies graph, a fixed 60/20/20 split, 120 epochs and validation Macro-F1 for checkpoint selection. The 31 variants account for 372 trials. The controls below bring the fixed-protocol total to 486 trials. Row-level metrics, parameter counts and source hashes are in `reports/baselines/`. Adaptation details are in the [baseline guide](baselines/README.md).
+
+| Method | CLIP | Llama 8B + CLIP | Qwen2-VL 7B | Llama Vision 11B |
+| --- | --- | --- | --- | --- |
+| MLP | 50.56 / 38.90 | 54.36 / 47.13 | 57.66 / 49.61 | 58.23 / 50.46 |
+| GCN | 50.45 / 44.72 | 51.72 / 46.43 | 53.34 / 47.66 | 53.90 / 48.11 |
+| GraphSAGE | 51.23 / 43.43 | 54.84 / 47.89 | 56.92 / 50.39 | 57.88 / 50.59 |
+| GAT | 51.04 / 45.38 | 54.21 / 48.06 | 55.01 / 48.97 | 54.99 / 49.35 |
+| SGC | 46.23 / 42.32 | 49.91 / 44.97 | 51.54 / 46.91 | 52.68 / 46.78 |
+| SIGN-Early | 53.05 / 47.54 | 56.77 / 51.43 | 58.27 / 52.53 | 59.01 / 53.50 |
+| SIGN-Late | 52.86 / 43.86 | 55.51 / 46.61 | 58.95 / 51.43 | 58.96 / 51.17 |
+| SIGN-Ensemble | 53.60 / 47.93 | 57.05 / 51.55 | 59.00 / 52.60 | 59.78 / 54.39 |
+| ACM-GNN Early | 51.15 / 42.14 | 54.52 / 47.76 | 56.54 / 48.46 | 56.43 / 47.66 |
+| ACM-GNN Late | 51.22 / 40.15 | 53.49 / 41.39 | 57.06 / 46.90 | 56.49 / 45.00 |
+| GPR-GNN PPR | 51.26 / 45.51 | 53.40 / 49.25 | 54.66 / 50.81 | 55.63 / 50.27 |
+| GPR-GNN Random | 51.78 / 45.47 | 52.58 / 47.91 | 50.37 / 42.27 | 51.67 / 44.56 |
+| GPR-GNN Ensemble (PPR) | 51.49 / 45.62 | 53.63 / 49.16 | 55.34 / 50.89 | 55.92 / 50.97 |
+| GPR-GNN Ensemble (diverse) | 52.72 / 44.95 | 55.88 / 50.76 | 57.92 / 53.07 | 57.75 / 51.95 |
+| BernNet | 51.37 / 41.26 | 55.20 / 48.69 | 57.55 / 50.33 | 58.20 / 51.03 |
+| RevGAT (reimplementation) | 52.30 / 44.48 | 54.10 / 47.46 | 55.82 / 48.53 | 55.52 / 49.59 |
+| TFE-GNN Early | 49.31 / 40.72 | 53.54 / 46.53 | 56.28 / 49.65 | 56.57 / 50.38 |
+| TFE-GNN Late | 49.45 / 39.96 | 52.79 / 46.56 | 56.62 / 50.00 | 57.05 / 50.27 |
+| SUPRA Base | 53.04 / 46.92 | 55.26 / 49.94 | 58.09 / 51.96 | 58.89 / 53.50 |
+| SUPRA + Aux | 53.05 / 46.96 | 55.51 / 50.05 | 58.76 / 52.90 | 59.32 / 53.75 |
+| CAMPA (reimplementation) | 50.35 / 42.52 | 52.53 / 45.14 | 55.76 / 49.09 | 55.57 / 49.81 |
+| ReCoG-sim-SAGE (reimplementation) | 52.60 / 46.34 | 55.13 / 48.05 | 58.10 / 52.72 | 57.66 / 52.67 |
+| ReCoG-res-SAGE (reimplementation) | 51.90 / 44.95 | 54.58 / 48.11 | 57.68 / 53.16 | 57.64 / 52.78 |
+| MMGCN (adapted) | 33.87 / 17.22 | 34.07 / 19.16 | 34.73 / 17.48 | 37.24 / 21.22 |
+| MGAT (adapted) | 37.86 / 14.29 | 41.06 / 15.58 | 44.74 / 18.47 | 46.74 / 18.60 |
+| LGMRec (adapted) | 48.30 / 44.15 | 53.71 / 47.91 | 54.77 / 51.04 | 56.18 / 51.10 |
+| DGF (supervised adaptation) | 47.86 / 40.93 | 52.86 / 46.03 | 55.63 / 50.91 | 56.39 / 51.13 |
+| NSG-MoE (reimplementation) | 47.23 / 36.70 | 52.21 / 44.39 | 54.46 / 46.86 | 53.33 / 45.07 |
+| Joint Dictionary | 52.12 / 42.05 | 55.53 / 48.80 | 59.11 / 52.17 | 59.49 / 52.56 |
+| Joint Ensemble | 53.37 / 43.57 | 56.55 / 49.71 | 59.45 / 53.03 | 59.70 / 53.78 |
+| Diverse Filters | 53.16 / 45.62 | 54.62 / 49.13 | 57.86 / 50.80 | 56.97 / 50.39 |
+
+SIGN-Ensemble with Llama Vision reached **59.78 / 54.39** with 7.10M trainable parameters. Joint Ensemble reached **59.70 / 53.78** with 10.66M. On Qwen, the local ReCoG-res-SAGE reimplementation led Macro-F1 and Joint Ensemble led Accuracy. PLANET, GraphMNL, OptiMAG, NTSFormer and MIG-GT have no run in this comparison.
+
+### Directed versus undirected graph
+
+| Method | Qwen directed | Qwen undirected | Vision directed | Vision undirected |
+| --- | --- | --- | --- | --- |
+| GCN | 53.34 / 47.66 | 55.23 / 49.26 | 53.90 / 48.11 | 55.34 / 49.59 |
+| GraphSAGE | 56.92 / 50.39 | 57.27 / 51.31 | 57.88 / 50.59 | 57.24 / 51.75 |
+| SIGN-Early | 58.27 / 52.53 | 59.16 / 53.92 | 59.01 / 53.50 | 59.64 / 53.66 |
+| SUPRA + Aux | 58.76 / 52.90 | 59.72 / 53.83 | 59.32 / 53.75 | 59.21 / 53.42 |
+| CAMPA (reimplementation) | 55.76 / 49.09 | 56.71 / 50.92 | 55.57 / 49.81 | 56.15 / 50.53 |
+| Joint Dictionary | 59.11 / 52.17 | 59.23 / 52.42 | 59.49 / 52.56 | 59.24 / 52.52 |
+| Joint Ensemble | 59.45 / 53.03 | 59.59 / 52.18 | 59.70 / 53.78 | 59.38 / 53.18 |
+| Diverse Filters | 57.86 / 50.80 | 57.63 / 50.83 | 56.97 / 50.39 | 56.75 / 50.28 |
+
+### Separate versus joint VLM features
+
+The joint columns use the released single-stream MMFeature arrays. All four columns use the directed graph and the same ordered train, validation and test rows.
+
+| Method | Qwen separate | Qwen joint | Vision separate | Vision joint |
+| --- | --- | --- | --- | --- |
+| MLP | 57.66 / 49.61 | 57.50 / 49.75 | 58.23 / 50.46 | 56.57 / 49.82 |
+| GCN | 53.34 / 47.66 | 53.86 / 48.47 | 53.90 / 48.11 | 53.19 / 47.40 |
+| GraphSAGE | 56.92 / 50.39 | 56.87 / 49.94 | 57.88 / 50.59 | 56.04 / 50.33 |
+| GAT | 55.01 / 48.97 | 54.14 / 48.81 | 54.99 / 49.35 | 54.59 / 49.29 |
+| RevGAT (reimplementation) | 55.82 / 48.53 | 54.64 / 46.32 | 55.52 / 49.59 | 55.17 / 48.44 |
+| SGC | 51.54 / 46.91 | 50.44 / 46.18 | 52.68 / 46.78 | 50.74 / 45.90 |
+| SIGN-Early | 58.27 / 52.53 | 58.78 / 53.15 | 59.01 / 53.50 | 58.16 / 52.84 |
+
+### Capacity-matched controls
+
+MLP and SIGN-Early widths were chosen to approximate the total parameter count of Diverse Filters for each encoder. The largest relative gap was below 0.5%.
+
+| Encoder | MLP | SIGN-Early | Diverse Filters | Parameters (MLP / SIGN / Diverse) |
+| --- | --- | --- | --- | --- |
+| CLIP | 51.27 / 43.58 | 53.03 / 47.31 | 53.16 / 45.62 | 338,600 / 338,600 / 338,562 |
+| Llama 8B + CLIP | 54.87 / 48.21 | 55.79 / 50.06 | 54.62 / 49.13 | 1,370,204 / 1,374,833 / 1,370,754 |
+| Qwen2-VL 7B | 58.04 / 50.34 | 59.06 / 53.13 | 57.86 / 50.80 | 2,106,397 / 2,113,586 / 2,108,034 |
+| Llama Vision 11B | 58.39 / 51.28 | 59.35 / 53.39 | 56.97 / 50.39 | 2,406,429 / 2,414,642 / 2,402,946 |
+
+### Diverse Dictionary and LoRA ablations
+
+The local reconstructed CLIP graph and the released MAGB CLIP graph use different topologies and splits. Each column supports comparisons within its own protocol.
+
+| Method | Local full CLIP graph | Released MAGB CLIP graph |
+| --- | --- | --- |
+| GraphSAGE | 54.29 / 49.07 | 51.21 / 43.45 |
+| Joint Dictionary | 54.24 / 45.97 | 52.12 / 42.05 |
+| Joint Ensemble | 55.12 / 47.38 | 53.37 / 43.57 |
+| Same filter initialization | 50.79 / 41.95 | 51.01 / 42.14 |
+| Diverse Filters | 54.19 / 47.03 | 53.16 / 45.62 |
+| Cross-modal filter pairs | 52.75 / 44.51 | 51.95 / 43.83 |
+| Cross-modal pairs + redundancy penalty | 52.81 / 44.68 | 51.77 / 43.83 |
+| Sparse operator selection | 48.56 / 42.59 | 45.77 / 41.80 |
+| Gaussian LoRA control | 52.12 / 42.71 | 51.13 / 41.30 |
+| Gaussian / PiSSA / EVA LoRA | 51.72 / 41.91 | 51.65 / 41.76 |
+
+The earlier encoder comparison additionally evaluated RoBERTa + CLIP and Llama 1B + CLIP under the released directed MAGB protocol.
+
+| Encoder | GraphSAGE | Joint Dictionary | Joint Ensemble |
+| --- | --- | --- | --- |
+| CLIP | 51.21 / 43.45 | 52.12 / 42.05 | 53.37 / 43.57 |
+| RoBERTa + CLIP | 51.81 / 42.74 | 52.48 / 42.45 | 53.29 / 43.32 |
+| Llama 1B + CLIP | 54.47 / 46.29 | 55.28 / 46.65 | 56.20 / 47.71 |
+| Llama 8B + CLIP | 54.90 / 47.32 | 55.53 / 48.80 | 56.55 / 49.71 |
+| Qwen2-VL 7B | 57.04 / 50.52 | 59.11 / 52.17 | 59.45 / 53.03 |
+| Llama Vision 11B | 57.80 / 50.47 | 59.49 / 52.56 | 59.70 / 53.78 |
+
+### Tuned models and hybrids
+
+The hybrid search screened eight configurations per architecture. It chose between the default and the strongest shortlisted alternative using validation Macro-F1 on search seeds 173 and 174. The table reports final seeds 42?44 with the same TF32 setting for tuned and paired default runs. A dash marks a result without three recorded final seeds. The saved CLIP report is complete. Qwen and Vision have no saved hybrid reports.
+
+| Method | CLIP | Qwen2-VL 7B | Llama Vision 11B |
+| --- | --- | --- | --- |
+| SIGN-Ensemble | 55.25 / 50.65 | ? | 60.43 / 54.90 |
+| SIGN-Ensemble (default) | 53.63 / 47.84 | ? | 59.82 / 53.90 |
+| Joint Ensemble | 53.29 / 44.57 | ? | ? |
+| Joint Ensemble (default) | 53.33 / 43.00 | ? | ? |
+| Diverse Filters | 53.91 / 47.31 | ? | ? |
+| Diverse Filters (default) | 53.13 / 45.47 | ? | ? |
+| Diversity-regularized ensemble | 51.77 / 43.83 | ? | ? |
+| Diversity-regularized ensemble (default) | 51.77 / 43.83 | ? | ? |
+| SIGN + Joint Dictionary ensemble | 53.94 / 47.97 | ? | ? |
+| SIGN + filter expert ensemble | 53.16 / 46.27 | ? | ? |
+| SIGN-Ensemble + Diverse Filters (validation-weighted blend) | 55.59 / 50.52 | ? | ? |
+| SIGN-Ensemble + Diversity-regularized ensemble (validation-weighted blend) | 55.25 / 50.65 | ? | ? |
+| SIGN-Ensemble + Joint Ensemble (validation-weighted blend) | 55.25 / 50.65 | ? | ? |
+
+| CLIP tuned method | Hidden | Dropout | Learning rate | Weight decay | Individual loss | Redundancy | Mean validation Macro-F1 (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SIGN-Ensemble | 64 | 0.4 | 0.004 | 0.01 | ? | ? | 53.05 |
+| Joint Ensemble | 160 | 0.1 | 0.002 | 0.0001 | ? | ? | 48.84 |
+| Diverse Filters | 160 | 0.1 | 0.001 | 0.0001 | 0.25 | ? | 48.52 |
+| Diversity-regularized ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 46.25 |
+| SIGN + Joint Dictionary ensemble | 64 | 0.4 | 0.004 | 0.01 | ? | ? | 51.81 |
+| SIGN + filter expert ensemble | 96 | 0.1 | 0.002 | 0.01 | 0.5 | 0.1 | 51.01 |
+
+The retained SIGN + Diverse Filters blend assigned **80%** to SIGN and **20%** to Diverse Filters. The other two validation-selected blends assigned **100%** to SIGN. Tuning improved CLIP Diverse Filters from **45.47% to 47.31% Macro-F1**. Tuned SIGN alone led Macro-F1 at **50.65%**. The 80/20 blend led Accuracy at **55.59%**. The search trace and blend weights are in `reports/baselines/hybrids/clip.json`.
+
+### Earlier clean-pilot runs
+
+| Method | Half graph, 120 epochs | Half graph, 30 epochs | Local full graph, seeds 45?47 |
+| --- | --- | --- | --- |
+| node concat | 46.35 / 27.74 | 47.21 / 21.93 | ? |
+| graph concat | 48.59 / 34.43 | ? | ? |
+| Joint Dictionary | 52.33 / 38.62 | ? | 54.75 / 47.90 |
+| grasp | 46.17 / 27.83 | 44.09 / 21.62 | ? |
+| optibottle | 46.59 / 32.30 | ? | ? |
+| gradient plain | 48.77 / 34.52 | ? | ? |
+| gradient graph | 49.05 / 34.59 | ? | ? |
+| multi lora | 43.95 / 27.64 | ? | ? |
+| tensor fusion | 47.63 / 36.10 | ? | ? |
+
+The separate half-graph Joint Dictionary search used final seeds 45?47.
+
+| Joint Dictionary configuration | Width | Learning rate | Dropout | Accuracy / Macro-F1 (%) |
+| --- | --- | --- | --- | --- |
+| baseline | 96 | 0.001 | 0.25 | 51.45 / 37.46 |
+| tuned | 160 | 0.002 | 0.5 | 52.25 / 40.00 |
+
 ## Run stages and experiments
 
 ### Tune hyperparameters on validation

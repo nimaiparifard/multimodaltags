@@ -221,7 +221,7 @@ def execute(args, encoder):
     report = dict(encoder=encoder, **metadata, methods={}, blends={}, results=[],
                   settings=dict(candidates=args.candidates, short_epochs=args.short_epochs, epochs=args.epochs,
                                 search_seeds=args.search_seeds, seeds=args.seeds, shortlist=args.shortlist,
-                                device=args.device),
+                                device=args.device, matmul_precision=torch.get_float32_matmul_precision()),
                   code_sha256={str(p): checksum(p) for p in (Path(__file__), Path("baselines/run.py"),
                                Path("baselines/classic.py"), Path("baselines/multimodal.py"),
                                Path("mdiv/diverse_dictionary.py"), Path("mdiv/idea_pilot.py"))})
@@ -262,6 +262,15 @@ def execute(args, encoder):
             row = dict(method=method, seed=seed, best_epochs=best, parameters=params, optimizer_steps=steps,
                        val=scores(p, y, val, classes), test=test_scores)
             report["results"].append(row)
+            if method in ("joint_ensemble", "diverse_filters", "diversity_ensemble", "sign_ensemble"):
+                fixed = dict(row, method=method + "_default")
+                if selected:
+                    old, old_best, old_params, old_steps = trial(
+                        method, features, inputs, y, train, val, classes, configs[0],
+                        args.epochs, seed, full_eval=True)
+                    fixed.update(best_epochs=old_best, parameters=old_params, optimizer_steps=old_steps,
+                                 val=scores(old, y, val, classes), test=scores(old, y, test, classes))
+                report["results"].append(fixed)
         del inputs
         graph._features.pop(("recog",), None)
         report["summary"] = summarize(report["results"])
@@ -296,6 +305,7 @@ def main():
     parser.add_argument("--reference", type=Path, default=Path("reports/baselines/matched"))
     parser.add_argument("--cache-dir", type=Path, default=Path("artifacts/features/Movies"))
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--tf32", action="store_true")
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--short-epochs", type=int, default=35)
     parser.add_argument("--candidates", type=int, choices=range(3, 25), default=8)
@@ -310,6 +320,8 @@ def main():
     if any((args.output / f"{encoder}.json").exists() for encoder in args.encoders):
         parser.error("Output already exists. Use a fresh output directory.")
     torch.set_num_threads(4)
+    if args.tf32:
+        torch.set_float32_matmul_precision("high")
     for encoder in args.encoders:
         execute(args, encoder)
 

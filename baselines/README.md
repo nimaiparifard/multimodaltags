@@ -73,3 +73,32 @@ The paper-based and adapted entries benchmark these implementations under this
 project's protocol. PLANET requires a compatible pretraining and fine-tuning
 pipeline. GraphMNL, OptiMAG, NTSFormer and MIG-GT also remain outside the
 implemented matrix. [Official PLANET code](https://github.com/Sapnapnet/PLANET)
+
+## Hybrid and hyperparameter search
+
+```powershell
+python -m baselines.hybrids.run --encoders clip vision qwen --candidates 8 --shortlist 2 --short-epochs 35 --tf32
+```
+
+The hybrid runner keeps the same directed Movies graph, feature caches, and
+split. For each architecture it screens eight configurations by validation
+Macro-F1 at 35 epochs on seed 173. It retrains the best nondefault configuration
+and the default at 120 epochs on search seeds 173 and 174. The final model
+configuration is chosen by mean validation Macro-F1 and evaluated with training
+seeds 42–44. The search covers hidden width, dropout, learning rate, weight
+decay, and applicable individual-expert and redundancy loss weights.
+
+The runner tunes SIGN-Ensemble, the independent Joint Ensemble, Diverse Filters
+and a jointly trained diversity-regularized ensemble, and reports paired
+default-configuration runs. It also trains two hybrids that learn a scalar
+weight between SIGN and either the Joint Dictionary or the filter expert within
+each ensemble member. Separate probability ensembles mix the tuned SIGN with
+each specialist. Qwen additionally tunes the local ReCoG-res-SAGE baseline and
+mixes it with each specialist. A weight grid on the two search-seed validation
+outputs selects probability mixtures before final-seed evaluation. A weight of
+zero or one selects a single constituent at inference.
+
+The JSON reports in `reports/baselines/hybrids/` contain search traces, selected
+configurations, parameter and step counts, blend coefficients, and three-seed
+test metrics. `--tf32` allows TF32 matmuls on CUDA. Paired comparisons in the
+new run use the same precision and runner settings.
