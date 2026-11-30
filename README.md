@@ -74,6 +74,10 @@ python -m mdiv.diverse_dictionary --methods lora_gaussian lora --lora-caches art
 
 The JSON reports include per-seed test metrics, parameter counts, expert disagreement, Brier scores, selected filter pairs, and input and split hashes.
 
+The [independent baseline suite](baselines/README.md) runs classical, spectral,
+and multimodal models on the same Movies split. It also exposes the undirected
+graph and joint VLM representation controls as separate runs.
+
 ## Run stages and experiments
 
 ### Tune hyperparameters on validation

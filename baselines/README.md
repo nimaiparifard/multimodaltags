@@ -1,0 +1,75 @@
+﻿# Movies baseline benchmark
+
+Run from the repository root. The suite reads the feature caches built by
+`mdiv.diverse_cache` and uses the same fixed MAGB split as the Diverse Dictionary
+experiments. Text and image features are scaled using training rows. The primary
+run uses 16,672 nodes, 109,195 directed edges, 120 full-batch training epochs,
+hidden width 96, dropout 0.25, AdamW at 0.001 with weight decay 0.01,
+no label smoothing, and model seeds 42–44. Each model starts from the same
+released graph and applies its own normalization, self-loop or edge-refinement
+rules. Checkpoints use validation Macro-F1 and ensembles average probabilities.
+
+```powershell
+$methods = (python -c "from baselines.run import CORE, EXTENDED, CONTROLS; print(' '.join(CORE + EXTENDED + CONTROLS))").Split()
+python -m baselines.run --encoders clip llama8b qwen vision --methods $methods --output reports/baselines/matched
+```
+
+The runner writes one JSON report per feature configuration. The report contains
+validation and test scores, their test means and standard deviations, trainable
+parameters across ensemble members, actual optimizer steps, selected epochs,
+CUDA memory, wall time, and hashes of code, features and split. CUDA time
+includes preprocessing performed within each trial. Cached preprocessing is
+reused across seeds of the same method. Use `--resume` after an interrupted run
+with the same protocol and files.
+
+## Representation and topology controls
+
+Place the released [joint VLM matrices](https://huggingface.co/datasets/Sherirto/MAGB/tree/73a2a07864bbbffe969fbe349e92e588c3e138da/Movies/MMFeature) in
+`data/Movies/magb/`. The `qwen` and `vision` configurations take the separate
+text and image arrays. The `qwen_joint` and `vision_joint` configurations take
+the single published joint array. Two-stream models require separate features.
+On the Windows caches used here, split hashes in the joint reports encode
+indices as int64 and the separate-feature reports encode them as int32.
+The index values and their order were checked directly for equality.
+
+```powershell
+python -m baselines.run --encoders qwen_joint vision_joint --methods mlp gcn graphsage gat revgat_reimpl sgc sign_early --output reports/baselines/joint_features
+python -m baselines.run --encoders qwen vision --methods gcn graphsage sign_early supra_aux campa_reimpl joint seed_ensemble diverse_filters --undirected --output reports/baselines/undirected
+```
+
+`--undirected` adds reverse edges and deduplicates them before per-model
+preprocessing. Optimizer settings, epoch budget, hops, and seeds are configurable.
+The fixed-protocol results use a common set of hyperparameters without a
+per-model search.
+
+The capacity controls in `reports/baselines/capacity_matched/` set MLP and
+SIGN-Early's hidden widths separately for each representation. Given input
+width `d`, classes `c`, target parameters `p` from the Diverse Filters
+report, and `K=2` for SIGN, the widths are
+`round((p-c)/(d+c+1))` for MLP and
+`round((p-c)/((K+1)*(d+c+1)))` for SIGN. Use the resulting number as
+`--hidden` in a separate invocation for each encoder and method.
+
+## Architecture references
+
+| Methods | Implementation used |
+|---|---|
+| MLP, GCN, GraphSAGE, GAT, SGC | Standard full-batch implementations. GraphSAGE uses the project implementation. |
+| SIGN | Independent hop projections. Early concatenation, jointly supervised late probability fusion, and an independently trained three-member ensemble. [SIGN](https://arxiv.org/abs/2004.11198) |
+| ACM-GNN | Identity, low-pass and high-pass transforms with learned channel mixing. Early fusion and jointly supervised late probability fusion. [ACM-GNN](https://github.com/SitaoLuan/ACM-GNN) |
+| GPR-GNN | Learnable propagation coefficients. PPR and normalized random initialization, plus PPR-only and PPR/random/identity ensembles. [GPR-GNN](https://github.com/jianhao2016/GPRGNN) |
+| BernNet | Nonnegative Bernstein coefficients on the normalized graph operator. [BernNet](https://arxiv.org/abs/2106.10994) |
+| RevGAT | Reimplementation with two additive coupling blocks and PyTorch activation recomputation. [MAGB RevGAT](https://github.com/sktsherlock/MAGB/tree/dfc4b182a183a7fe25d40e995d09fb765ee8564d/GNN/Library/RevGAT) |
+| TFE-GNN | Low/high polynomial sums and learned mixing after width projection. The late arm uses separate filter banks before feature concatenation. [TFE-GNN](https://proceedings.nips.cc/paper_files/paper/2024/hash/a9db2b121c3517fd559ecbe5038701ee-Abstract-Conference.html) |
+| SUPRA Base / Aux | Paper-based shared GCN and modality-specific MLPs. The auxiliary variant uses weight 0.2 per modality. [SUPRA](https://arxiv.org/abs/2605.24684) |
+| CAMPA | Paper-based CAP trajectories followed by attention across hops and consistency-aware pooling. CAP uses fixed coefficients 0.6/0.2/0.2 and zero-pads unequal widths. [CAMPA](https://arxiv.org/abs/2605.11468) |
+| ReCoG-sim-SAGE / res-SAGE | Full-graph reimplementations. Candidate sets use the top ten neighbors from the mean frozen modality cosine; refinement selects three. The residual scorer uses 16-dimensional modal projections and updates observed weights. A shared weighted mean SAGE block couples the modalities. [ReCoG](https://arxiv.org/abs/2608.22786) |
+| MMGCN / MGAT / LGMRec | Supervised adaptations of OpenMAG backbones with a node classification head. MMGCN and MGAT use modality and node-ID streams. LGMRec uses local graph aggregation and a hyperedge branch with deterministic evaluation. [OpenMAG source](https://github.com/YUKI-N810/OpenMAG/tree/825b81b39a7537df7647de3ceab1d8eca03f7df4/src/model) |
+| DGF | Supervised adaptation of OpenMAG node- and feature-domain filters. This objective uses class cross-entropy in place of contrastive clustering. [OpenMAG DGF](https://github.com/YUKI-N810/OpenMAG/blob/825b81b39a7537df7647de3ceab1d8eca03f7df4/src/model/DGF.py) |
+| NSG-MoE | Paper-based node-split reimplementation with two same-modality and two cross-modality experts, top-two noisy routing and a soft load penalty. [NSG-MoE](https://arxiv.org/abs/2602.00067) |
+| Joint Dictionary, Joint Ensemble, Diverse Filters | Models imported from the existing project. |
+
+The paper-based and adapted entries benchmark these implementations under this
+project's protocol. PLANET requires a compatible pretraining and fine-tuning
+pipeline. GraphMNL, OptiMAG, NTSFormer and MIG-GT also remain outside the
+implemented matrix. [Official PLANET code](https://github.com/Sapnapnet/PLANET)
