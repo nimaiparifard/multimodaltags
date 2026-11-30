@@ -51,6 +51,29 @@ python -m mdiv.idea_pilot --methods node_concat grasp --epochs 30 --output repor
 
 The runs write per-seed metrics and GRASP stage histories to `reports/idea_pilot/movies.json` and `reports/idea_pilot/movies_short_base.json`. All 33 runs completed on an RTX 5070 (12 GB), with a maximum of 634 MiB of GPU memory reserved by PyTorch.
 
+### Diverse Joint Dictionary
+
+`python -m mdiv.diverse_dictionary` runs the full cached Movies graph at seeds 42–44. It compares mean GraphSAGE, the fixed Joint Dictionary, an independently trained three-member ensemble, and matched three-expert controls. The controls successively vary the initial coefficients of `I, P, P², I−P, P−P²`, permute the text–image filter pairs, and add a shared-error correlation penalty. The sparse arm learns five gates per expert and evaluates the three highest-ranked interactions per expert.
+
+Export the released [Movies graph](https://huggingface.co/datasets/Sherirto/MAGB/tree/main/Movies) with DGL. The first command uses a separate Python 3.11 environment for the Windows DGL wheel. Run the cache conversion and training commands with the project's normal Python environment.
+
+```bash
+uv run --no-project --python 3.11 --with dgl==1.1.2 --with torch==2.5.1 --with "numpy<2" --with packaging --with pyyaml python -m mdiv.diverse_cache topology data/Movies/magb/MoviesGraph.pt data/Movies/magb/topology.npz
+python -m mdiv.diverse_cache magb data/Movies/magb/topology.npz artifacts/features/Movies/58e0b1ac6556131089fe.pt artifacts/features/Movies/magb_clip.pt
+python -m mdiv.diverse_dictionary --cache artifacts/features/Movies/magb_clip.pt --output reports/idea_pilot/diverse_magb_clip.json
+```
+
+Pass `--text path.npy` and `--image path.npy` to replace either CLIP stream with its released MAGB counterpart. The MAGB cache uses the directed graph and the fixed 60/20/20 permutation from [MAGB's split implementation](https://github.com/sktsherlock/MAGB/blob/master/GNN/GraphData.py). All variants standardize features on training rows and select checkpoints by validation Macro-F1.
+
+For the text LoRA ablation, fit the three adapters on the chosen cache's training rows and pass their feature caches in Gaussian, PiSSA, EVA order. The `lora_gaussian` control gives the same Gaussian embeddings to all three experts.
+
+```bash
+python -m mdiv.diverse_cache lora artifacts/features/Movies/58e0b1ac6556131089fe.pt artifacts/features/Movies/lora_diverse --epochs 1 --batch-size 64
+python -m mdiv.diverse_dictionary --methods lora_gaussian lora --lora-caches artifacts/features/Movies/lora_diverse/gaussian.pt artifacts/features/Movies/lora_diverse/pissa.pt artifacts/features/Movies/lora_diverse/eva.pt --output reports/idea_pilot/diverse_lora.json
+```
+
+The JSON reports include per-seed test metrics, parameter counts, expert disagreement, Brier scores, selected filter pairs, and input and split hashes.
+
 ## Run stages and experiments
 
 ### Tune hyperparameters on validation

@@ -1,6 +1,9 @@
 ﻿"""Clean node classification pilot for five multimodal graph learning ideas."""
 
 import argparse
+from itertools import product
+from statistics import mean
+from types import SimpleNamespace
 import hashlib
 import time
 from pathlib import Path
@@ -76,11 +79,11 @@ def hop(p, x):
 
 
 class Readout(nn.Module):
-    def __init__(self, width, hidden, classes):
+    def __init__(self, width, hidden, classes, dropout=0.25):
         super().__init__()
         self.layers = nn.Sequential(
             nn.Linear(width, hidden), nn.LayerNorm(hidden), nn.GELU(),
-            nn.Dropout(0.25), nn.Linear(hidden, classes),
+            nn.Dropout(dropout), nn.Linear(hidden, classes),
         )
 
     def forward(self, x):
@@ -88,17 +91,18 @@ class Readout(nn.Module):
 
 
 class Operator(nn.Module):
-    def __init__(self, inputs, hidden, outputs):
+    def __init__(self, inputs, hidden, outputs, dropout=0.25):
         super().__init__()
         self.projections = nn.ModuleList(nn.Linear(x.shape[1], hidden) for x in inputs)
         self.norm = nn.LayerNorm(hidden)
         self.out = nn.Linear(hidden, outputs)
+        self.dropout = dropout
 
     def forward(self, inputs):
         state = self.projections[0](inputs[0])
         if len(inputs) == 2:
             state = state * self.projections[1](inputs[1])
-        return self.out(F.dropout(F.gelu(self.norm(state)), 0.25, self.training))
+        return self.out(F.dropout(F.gelu(self.norm(state)), self.dropout, self.training))
 
 
 def dictionary(x, x1, x2):
@@ -114,10 +118,10 @@ def dictionary(x, x1, x2):
 
 
 class JointDictionary(nn.Module):
-    def __init__(self, concat, bank, hidden, classes):
+    def __init__(self, concat, bank, hidden, classes, dropout=0.25):
         super().__init__()
-        self.base = Readout(concat.shape[1], hidden, classes)
-        self.operators = nn.ModuleList(Operator(inputs, hidden // 2, classes)
+        self.base = Readout(concat.shape[1], hidden, classes, dropout)
+        self.operators = nn.ModuleList(Operator(inputs, hidden // 2, classes, dropout)
                                        for inputs in bank.values())
 
     def forward(self, concat, bank):
@@ -304,6 +308,48 @@ def pursue(initial, bank, labels, train, val, classes, args):
     return best, best_stage, history
 
 
+def tune_dictionary(args, report, concat, bank, labels, train, val, test, classes):
+    tuning_seeds = args.seeds
+    evaluation_seeds = args.evaluation_seeds
+    baseline = dict(hidden=96, lr=0.001, dropout=0.25)
+    report["candidates"] = []
+    cuda = concat.is_cuda
+
+    def evaluate(config, seed, include_test=False):
+        torch.manual_seed(seed)
+        if cuda:
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats(concat.device)
+        model = JointDictionary(concat, bank, config["hidden"], classes,
+                                config["dropout"]).to(concat.device)
+        logits, epoch = fit(model, (concat, bank), labels, train, val, classes,
+                            SimpleNamespace(lr=config["lr"], epochs=args.epochs))
+        row = dict(seed=seed, epoch=epoch, val=scores(logits, labels, val, classes))
+        if include_test:
+            row["test"] = scores(logits, labels, test, classes)
+        if cuda:
+            row["peak_reserved_mib"] = torch.cuda.max_memory_reserved(concat.device) / 2**20
+        return row
+
+    for hidden, lr, dropout in product((64, 96, 160), (0.0005, 0.001, 0.002), (0.25, 0.5)):
+        config = dict(hidden=hidden, lr=lr, dropout=dropout)
+        runs = [evaluate(config, seed) for seed in tuning_seeds]
+        f1 = mean(row["val"]["macro_f1"] for row in runs)
+        report["candidates"].append(dict(config=config, val_macro_f1=f1, runs=runs))
+        write_json(args.output, report)
+        print(f"hidden={hidden} lr={lr} dropout={dropout} val F1={f1:.4f}", flush=True)
+
+    winner = max(report["candidates"], key=lambda row: row["val_macro_f1"])["config"]
+    report["selected_config"] = winner
+    for name, config in (("baseline", baseline), ("tuned", winner)):
+        runs = [evaluate(config, seed, include_test=True) for seed in evaluation_seeds]
+        report["results"].append(dict(name=name, config=config, runs=runs))
+        write_json(args.output, report)
+        accuracy = mean(row["test"]["accuracy"] for row in runs)
+        f1 = mean(row["test"]["macro_f1"] for row in runs)
+        print(f"{name} {config} test accuracy={accuracy:.4f} F1={f1:.4f}", flush=True)
+
+
 def run(args):
     device = torch.device(args.device)
     torch.set_num_threads(4)
@@ -327,7 +373,8 @@ def run(args):
     constructors = {
         "node_concat": lambda: (Readout(concat.shape[1], hidden, classes), (concat,)),
         "graph_concat": lambda: (Readout(graph_concat.shape[1], hidden, classes), (graph_concat,)),
-        "joint_dictionary": lambda: (JointDictionary(concat, bank, hidden, classes), (concat, bank)),
+        "joint_dictionary": lambda: (JointDictionary(concat, bank, hidden, classes, args.dictionary_dropout),
+                                     (concat, bank)),
         "optibottle": lambda: (Bottleneck(widths, hidden, classes), (x, affinity)),
         "gradient_plain": lambda: (GradientFusion(widths, hidden, classes), (x, p)),
         "gradient_graph": lambda: (GradientFusion(widths, hidden, classes), (x, p)),
@@ -347,6 +394,11 @@ def run(args):
         setup_peak_allocated_mib=torch.cuda.max_memory_allocated(device) / 2**20 if cuda else None,
         results=[],
     )
+    if args.tune_dictionary:
+        tune_dictionary(args, report, concat, bank, y, train, val, test, classes)
+        report["wall_seconds"] = time.perf_counter() - started
+        write_json(args.output, report)
+        return
     for seed in args.seeds:
         for method in METHODS:
             if method not in args.methods:
@@ -395,7 +447,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path,
                         default=Path("artifacts/features/Movies/58e0b1ac6556131089fe.pt"))
-    parser.add_argument("--output", type=Path, default=Path("reports/idea_pilot/movies.json"))
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--tune-dictionary", action="store_true")
+    parser.add_argument("--evaluation-seeds", type=int, nargs="+", default=[45, 46, 47])
     parser.add_argument("--fraction", type=float, default=0.5)
     parser.add_argument("--subset-seed", type=int, default=173)
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
@@ -403,10 +457,18 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--hidden", type=int, default=96)
+    parser.add_argument("--dictionary-dropout", type=float, default=0.25)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--stages", type=int, default=16)
     parser.add_argument("--weak-epochs", type=int, default=20)
     args = parser.parse_args()
+    if args.tune_dictionary and set(args.seeds) & set(args.evaluation_seeds):
+        parser.error("Use disjoint search and evaluation seeds")
+    if args.output is None:
+        filename = "dictionary_tuning.json" if args.tune_dictionary else "movies.json"
+        args.output = Path("reports/idea_pilot") / filename
+    if not 0 <= args.dictionary_dropout < 1:
+        parser.error("--dictionary-dropout must be in [0, 1)")
     if not 0 < args.fraction <= 1:
         parser.error("--fraction must be in (0, 1]")
     if min(args.epochs, args.weak_epochs, args.lr) <= 0 or args.hidden < 2 or args.stages < 0:
