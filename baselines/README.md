@@ -102,3 +102,8 @@ The JSON reports in `reports/baselines/hybrids/` contain search traces, selected
 configurations, parameter and step counts, blend coefficients, and three-seed
 test metrics. `--tf32` allows TF32 matmuls on CUDA. Paired comparisons in the
 new run use the same precision and runner settings.
+
+Use `--reuse-search <report-directory>` with a fresh `--output` to reuse
+completed validation selections after checking the data, settings and candidate
+grid. The runner refits the selected models to regenerate validation
+probabilities and final-seed scores, and records the originating code hashes.

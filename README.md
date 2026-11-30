@@ -188,34 +188,75 @@ The earlier encoder comparison additionally evaluated RoBERTa + CLIP and Llama 1
 
 ### Tuned models and hybrids
 
-The hybrid search screened eight configurations per architecture. It chose between the default and the strongest shortlisted alternative using validation Macro-F1 on search seeds 173 and 174. The table reports final seeds 42?44 with the same TF32 setting for tuned and paired default runs. A dash marks a result without three recorded final seeds. The saved CLIP report is complete. Qwen and Vision have no saved hybrid reports.
+The hybrid search screened eight configurations per architecture for 35 epochs on search seed 173. It retrained the default and the strongest shortlisted alternative for 120 epochs on search seeds 173 and 174. Mean validation Macro-F1 selected the final configuration. Final training seeds were 42–44 and all runs in this section used the same TF32 setting. Each cell reports mean test **Accuracy / Macro-F1 (%)**. A dash indicates a combination outside the executed matrix.
 
 | Method | CLIP | Qwen2-VL 7B | Llama Vision 11B |
 | --- | --- | --- | --- |
-| SIGN-Ensemble | 55.25 / 50.65 | ? | 60.43 / 54.90 |
-| SIGN-Ensemble (default) | 53.63 / 47.84 | ? | 59.82 / 53.90 |
-| Joint Ensemble | 53.29 / 44.57 | ? | ? |
-| Joint Ensemble (default) | 53.33 / 43.00 | ? | ? |
-| Diverse Filters | 53.91 / 47.31 | ? | ? |
-| Diverse Filters (default) | 53.13 / 45.47 | ? | ? |
-| Diversity-regularized ensemble | 51.77 / 43.83 | ? | ? |
-| Diversity-regularized ensemble (default) | 51.77 / 43.83 | ? | ? |
-| SIGN + Joint Dictionary ensemble | 53.94 / 47.97 | ? | ? |
-| SIGN + filter expert ensemble | 53.16 / 46.27 | ? | ? |
-| SIGN-Ensemble + Diverse Filters (validation-weighted blend) | 55.59 / 50.52 | ? | ? |
-| SIGN-Ensemble + Diversity-regularized ensemble (validation-weighted blend) | 55.25 / 50.65 | ? | ? |
-| SIGN-Ensemble + Joint Ensemble (validation-weighted blend) | 55.25 / 50.65 | ? | ? |
+| SIGN-Ensemble | 55.25 / 50.65 | 59.28 / 53.08 | 60.35 / 54.58 |
+| SIGN-Ensemble (default) | 53.63 / 47.84 | 59.28 / 53.08 | 59.59 / 54.17 |
+| Joint Ensemble | 53.29 / 44.57 | 59.52 / 52.96 | 60.13 / 54.27 |
+| Joint Ensemble (default) | 53.33 / 43.00 | 59.40 / 53.12 | 60.09 / 54.23 |
+| Diverse Filters | 53.91 / 47.31 | 57.78 / 50.88 | 57.66 / 51.10 |
+| Diverse Filters (default) | 53.13 / 45.47 | 57.78 / 50.88 | 56.96 / 50.48 |
+| Diversity-regularized ensemble | 51.77 / 43.83 | 57.55 / 50.22 | 56.92 / 50.16 |
+| Diversity-regularized ensemble (default) | 51.77 / 43.83 | 57.55 / 50.22 | 56.92 / 50.16 |
+| SIGN + Joint Dictionary ensemble | 53.94 / 47.97 | 59.59 / 52.91 | 60.07 / 54.04 |
+| SIGN + filter expert ensemble | 53.16 / 46.27 | 59.04 / 52.43 | 59.75 / 53.05 |
+| ReCoG-res-SAGE (reimplementation) | — | 57.55 / 53.11 | — |
+| SIGN-Ensemble + Diverse Filters (probability blend) | 55.59 / 50.52 | 59.75 / 53.46 | 60.73 / 54.87 |
+| SIGN-Ensemble + Diversity-regularized ensemble (probability blend) | 55.25 / 50.65 | 59.57 / 53.05 | 60.26 / 54.35 |
+| SIGN-Ensemble + Joint Ensemble (probability blend) | 55.25 / 50.65 | 59.91 / 53.13 | 60.57 / 54.68 |
+| ReCoG-res-SAGE (reimplementation) + Diverse Filters (probability blend) | — | 58.98 / 54.27 | — |
+| ReCoG-res-SAGE (reimplementation) + Diversity-regularized ensemble (probability blend) | — | 59.07 / 54.04 | — |
+| ReCoG-res-SAGE (reimplementation) + Joint Ensemble (probability blend) | — | 60.27 / 54.26 | — |
 
-| CLIP tuned method | Hidden | Dropout | Learning rate | Weight decay | Individual loss | Redundancy | Mean validation Macro-F1 (%) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| SIGN-Ensemble | 64 | 0.4 | 0.004 | 0.01 | ? | ? | 53.05 |
-| Joint Ensemble | 160 | 0.1 | 0.002 | 0.0001 | ? | ? | 48.84 |
-| Diverse Filters | 160 | 0.1 | 0.001 | 0.0001 | 0.25 | ? | 48.52 |
-| Diversity-regularized ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 46.25 |
-| SIGN + Joint Dictionary ensemble | 64 | 0.4 | 0.004 | 0.01 | ? | ? | 51.81 |
-| SIGN + filter expert ensemble | 96 | 0.1 | 0.002 | 0.01 | 0.5 | 0.1 | 51.01 |
+The best scores below summarize the completed test results. Validation scores selected configurations and probability weights.
 
-The retained SIGN + Diverse Filters blend assigned **80%** to SIGN and **20%** to Diverse Filters. The other two validation-selected blends assigned **100%** to SIGN. Tuning improved CLIP Diverse Filters from **45.47% to 47.31% Macro-F1**. Tuned SIGN alone led Macro-F1 at **50.65%**. The 80/20 blend led Accuracy at **55.59%**. The search trace and blend weights are in `reports/baselines/hybrids/clip.json`.
+| Encoder | Best test Accuracy | Best test Macro-F1 |
+| --- | --- | --- |
+| CLIP | SIGN-Ensemble + Diverse Filters (probability blend) (55.59%) | SIGN-Ensemble (50.65%) |
+| Qwen2-VL 7B | ReCoG-res-SAGE (reimplementation) + Joint Ensemble (probability blend) (60.27%) | ReCoG-res-SAGE (reimplementation) + Diverse Filters (probability blend) (54.27%) |
+| Llama Vision 11B | SIGN-Ensemble + Diverse Filters (probability blend) (60.73%) | SIGN-Ensemble + Diverse Filters (probability blend) (54.87%) |
+
+<details>
+<summary>Selected hyperparameters and probability weights</summary>
+
+| Encoder | Method | Hidden | Dropout | Learning rate | Weight decay | Individual loss | Redundancy | Search validation Macro-F1 (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CLIP | SIGN-Ensemble | 64 | 0.4 | 0.004 | 0.01 | — | — | 53.05 |
+| CLIP | Joint Ensemble | 160 | 0.1 | 0.002 | 0.0001 | — | — | 48.84 |
+| CLIP | Diverse Filters | 160 | 0.1 | 0.001 | 0.0001 | 0.25 | — | 48.52 |
+| CLIP | Diversity-regularized ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 46.25 |
+| CLIP | SIGN + Joint Dictionary ensemble | 64 | 0.4 | 0.004 | 0.01 | — | — | 51.81 |
+| CLIP | SIGN + filter expert ensemble | 96 | 0.1 | 0.002 | 0.01 | 0.5 | 0.1 | 51.01 |
+| Qwen2-VL 7B | SIGN-Ensemble | 96 | 0.25 | 0.001 | 0.01 | — | — | 56.16 |
+| Qwen2-VL 7B | Joint Ensemble | 128 | 0.25 | 0.0005 | 0.001 | — | — | 56.44 |
+| Qwen2-VL 7B | Diverse Filters | 96 | 0.25 | 0.001 | 0.01 | 0.5 | — | 54.31 |
+| Qwen2-VL 7B | Diversity-regularized ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 54.36 |
+| Qwen2-VL 7B | SIGN + Joint Dictionary ensemble | 96 | 0.25 | 0.001 | 0.01 | — | — | 56.95 |
+| Qwen2-VL 7B | SIGN + filter expert ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 56.66 |
+| Qwen2-VL 7B | ReCoG-res-SAGE (reimplementation) | 96 | 0.25 | 0.001 | 0.01 | — | — | 55.28 |
+| Llama Vision 11B | SIGN-Ensemble | 64 | 0.4 | 0.004 | 0.01 | — | — | 56.58 |
+| Llama Vision 11B | Joint Ensemble | 128 | 0.25 | 0.0005 | 0.001 | — | — | 56.48 |
+| Llama Vision 11B | Diverse Filters | 160 | 0.1 | 0.001 | 0.0001 | 0.25 | — | 54.37 |
+| Llama Vision 11B | Diversity-regularized ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 53.59 |
+| Llama Vision 11B | SIGN + Joint Dictionary ensemble | 96 | 0.25 | 0.001 | 0.01 | — | — | 56.42 |
+| Llama Vision 11B | SIGN + filter expert ensemble | 96 | 0.25 | 0.001 | 0.01 | 0.5 | 0.1 | 56.05 |
+
+Probability blend weights are given as **baseline / specialist**. A pair with 100% baseline weight uses that baseline's predictions. The two jointly trained SIGN hybrids learn a logit-mixing weight within each member.
+
+| Blend | CLIP | Qwen2-VL 7B | Llama Vision 11B |
+| --- | --- | --- | --- |
+| SIGN-Ensemble + Diverse Filters (probability blend) | 80% / 20% | 60% / 40% | 70% / 30% |
+| SIGN-Ensemble + Diversity-regularized ensemble (probability blend) | 100% / 0% | 60% / 40% | 80% / 20% |
+| SIGN-Ensemble + Joint Ensemble (probability blend) | 100% / 0% | 20% / 80% | 60% / 40% |
+| ReCoG-res-SAGE (reimplementation) + Diverse Filters (probability blend) | — | 50% / 50% | — |
+| ReCoG-res-SAGE (reimplementation) + Diversity-regularized ensemble (probability blend) | — | 50% / 50% | — |
+| ReCoG-res-SAGE (reimplementation) + Joint Ensemble (probability blend) | — | 20% / 80% | — |
+
+</details>
+
+The [hybrid guide](baselines/README.md#hybrid-and-hyperparameter-search) gives the reproduction command. The JSON reports under `reports/baselines/hybrids/` contain the validation search trace, final seeds, parameter counts and optimizer steps.
 
 ### Earlier clean-pilot runs
 

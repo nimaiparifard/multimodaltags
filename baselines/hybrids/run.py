@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import itertools
+import json
 import math
 import random
 import time
@@ -52,41 +53,47 @@ class Features:
         self.graph = graph
         self.train = train
         self.val = val
-        self.powers = graph.powers(2, "late")
-        self.concat = [graph.x, *(torch.cat(level, 1) for level in list(zip(*self.powers))[1:])]
 
     def prepare(self, method):
         graph = self.graph
         if method == "recog_res_sage_reimpl":
             return None
-        sign_inputs = (self.concat,)
+        powers = graph.powers(2, "late")
+        # Drop the hop cache after constructing the representation for this method.
+        graph._features.pop((2, "late"))
+        if method.startswith("sign"):
+            sign_inputs = ([graph.x, *(torch.cat(level, 1) for level in list(zip(*powers))[1:])],)
         if method == "sign_ensemble":
             full = sign_inputs
         elif method in ("joint_ensemble", "sign_joint_ensemble"):
-            full = graph.x, dictionary(*zip(*self.powers))
+            full = graph.x, dictionary(*zip(*powers))
             if method == "sign_joint_ensemble":
                 full = (*sign_inputs, *full)
         else:
-            full = (tuple(torch.stack(block) for block in self.powers),)
+            full = (tuple(torch.stack(block) for block in powers),)
             if method == "sign_diverse_filters":
                 full = (*sign_inputs, *full)
+        del powers
         train = take(full, self.train, method)
         val = take(full, self.val, method)
         return full, train, val
 
 
-def select(value, rows):
+def select(value, rows, cache):
     if isinstance(value, torch.Tensor):
-        return value[rows]
+        key = id(value)
+        if key not in cache:
+            cache[key] = value[rows]
+        return cache[key]
     if isinstance(value, dict):
-        return {key: select(block, rows) for key, block in value.items()}
-    return tuple(select(block, rows) for block in value)
+        return {key: select(block, rows, cache) for key, block in value.items()}
+    return tuple(select(block, rows, cache) for block in value)
 
 
 def take(inputs, rows, method):
     if method in ("diverse_filters", "diversity_ensemble", "sign_diverse_filters"):
-        return (*select(inputs[:-1], rows), tuple(x[:, rows] for x in inputs[-1]))
-    return select(inputs, rows)
+        return (*select(inputs[:-1], rows, {}), tuple(x[:, rows] for x in inputs[-1]))
+    return select(inputs, rows, {})
 
 
 def member_model(method, features, full, classes, cfg, member):
@@ -211,7 +218,6 @@ def execute(args, encoder):
     output = args.output / f"{encoder}.json"
     split_ref = args.reference / f"{encoder}.json"
     if split_ref.exists():
-        import json
         expected = json.loads(split_ref.read_text("utf-8"))
         if any(metadata[k] != expected[k] for k in ("split_sha256", "cache_sha256", "directed_edges")):
             raise ValueError(f"{encoder}: benchmark graph, features, or split changed")
@@ -225,19 +231,27 @@ def execute(args, encoder):
                   code_sha256={str(p): checksum(p) for p in (Path(__file__), Path("baselines/run.py"),
                                Path("baselines/classic.py"), Path("baselines/multimodal.py"),
                                Path("mdiv/diverse_dictionary.py"), Path("mdiv/idea_pilot.py"))})
+    prior = None
+    if args.reuse_search is not None:
+        path = args.reuse_search / f"{encoder}.json"
+        if path.exists():
+            prior = json.loads(path.read_text("utf-8"))
+            for key in ("encoder", "split_sha256", "cache_sha256", "directed_edges", "settings"):
+                if prior[key] != report[key]:
+                    raise ValueError(f"{path}: incompatible {key}")
+            report["reused_search_code_sha256"] = prior["code_sha256"]
     search_predictions, final_predictions, costs = {}, {}, {}
     for method in methods:
         started = time.perf_counter()
         inputs = features.prepare(method)
         configs = configurations(method, args.candidates)
-        stage = []
-        for i, cfg in enumerate(configs):
-            p, _, _, _ = trial(method, features, inputs, y, train, val, classes, cfg, args.short_epochs,
-                                args.search_seeds[0])
-            metric = scores(p, val_y, val_rows, classes)["macro_f1"]
-            stage.append(dict(id=i, config=cfg, short_val_macro_f1=metric))
-        ranked = sorted(stage, key=lambda item: -item["short_val_macro_f1"])
-        shortlist = [item["id"] for item in ranked if item["id"] != 0][:args.shortlist - 1] + [0]
+        reused = prior["methods"].get(method) if prior else None
+        if reused:
+            if [r["config"] for r in reused["short"]] != configs:
+                raise ValueError(f"{method}: saved search candidates differ")
+            stage, shortlist = reused["short"], [reused["selected"]]
+        else:
+            stage, shortlist = screen(method, features, inputs, y, train, val, classes, configs, args)
         ranked_long, long_predictions = [], {}
         for i in shortlist:
             predictions = [
@@ -248,10 +262,15 @@ def execute(args, encoder):
             ranked_long.append(dict(id=i, val=val_scores,
                                     mean_val_macro_f1=mean(s["macro_f1"] for s in val_scores)))
             long_predictions[i] = predictions
-        selected = max(ranked_long, key=lambda item: (item["mean_val_macro_f1"], -item["id"]))["id"]
+        if reused:
+            selected = reused["selected"]
+            selection = reused
+        else:
+            selected = max(ranked_long, key=lambda item: (item["mean_val_macro_f1"], -item["id"]))["id"]
+            selection = dict(short=stage, long=ranked_long, selected=selected, config=configs[selected])
         cfg = configs[selected]
         search_predictions[method] = long_predictions[selected]
-        report["methods"][method] = dict(short=stage, long=ranked_long, selected=selected, config=cfg)
+        report["methods"][method] = selection
         final_predictions[method] = []
         for seed in args.seeds:
             p, best, params, steps = trial(method, features, inputs, y, train, val, classes, cfg,
@@ -273,12 +292,35 @@ def execute(args, encoder):
                 report["results"].append(fixed)
         del inputs
         graph._features.pop(("recog",), None)
+        if y.is_cuda:
+            torch.cuda.empty_cache()
         report["summary"] = summarize(report["results"])
         write_json(output, report)
         print(f"{encoder} {method}: {cfg} "
               f"F1={report['summary'][method]['macro_f1']['mean']:.4f} "
               f"({time.perf_counter()-started:.1f}s)", flush=True)
 
+    add_blends(args, report, search_predictions, final_predictions, costs, y, val, test, classes)
+    report["summary"] = summarize(report["results"])
+    write_json(output, report)
+
+
+def screen(method, features, inputs, y, train, val, classes, configs, args):
+    val_rows = torch.arange(len(val), device=val.device)
+    val_y = y[val]
+    stage = []
+    for i, cfg in enumerate(configs):
+        p, _, _, _ = trial(method, features, inputs, y, train, val, classes, cfg, args.short_epochs,
+                            args.search_seeds[0])
+        metric = scores(p, val_y, val_rows, classes)["macro_f1"]
+        stage.append(dict(id=i, config=cfg, short_val_macro_f1=metric))
+        print(f"  {method} candidate {i + 1}/{len(configs)} val F1={metric:.4f}", flush=True)
+    ranked = sorted(stage, key=lambda item: -item["short_val_macro_f1"])
+    return stage, [item["id"] for item in ranked if item["id"] != 0][:args.shortlist - 1] + [0]
+
+
+def add_blends(args, report, search_predictions, final_predictions, costs, y, val, test, classes):
+    val_y = y[val]
     for baseline in ("sign_ensemble", "recog_res_sage_reimpl"):
         if baseline not in search_predictions:
             continue
@@ -294,8 +336,6 @@ def execute(args, encoder):
                 report["results"].append(dict(method=method, seed=seed, parameters=params,
                                               inference_parameters=inference_params, optimizer_steps=steps,
                                               val=scores(probs, y, val, classes), test=scores(probs, y, test, classes)))
-    report["summary"] = summarize(report["results"])
-    write_json(output, report)
 
 
 def main():
@@ -303,6 +343,7 @@ def main():
     parser.add_argument("--encoders", nargs="+", choices=("clip", "qwen", "vision"), default=["clip", "qwen", "vision"])
     parser.add_argument("--output", type=Path, default=Path("reports/baselines/hybrids"))
     parser.add_argument("--reference", type=Path, default=Path("reports/baselines/matched"))
+    parser.add_argument("--reuse-search", type=Path, help="Reuse validation selections from compatible reports")
     parser.add_argument("--cache-dir", type=Path, default=Path("artifacts/features/Movies"))
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--tf32", action="store_true")
