@@ -20,6 +20,37 @@ The first run downloads the pinned Movies CSV and image archive (about 966 MB co
 
 See [MAGB dataset](https://huggingface.co/datasets/Sherirto/MAGB/tree/73a2a07864bbbffe969fbe349e92e588c3e138da/Movies) and [MM-Graph dataset](https://huggingface.co/datasets/mm-graph-org/mm-graph/tree/c707a3203b77a153f11370a05d2a9be6571f7670/ele-fashion).
 
+## Clean node classification pilot on Movies
+
+This experiment compares five multimodal graph learning ideas on a stratified, induced subgraph of MAGB Movies with 8,335 nodes, 20,331 undirected edges and 20 classes. Every method uses the same fixed CLIP text and image embeddings and the same train/validation/test split (5,001 / 1,667 / 1,667 nodes). Checkpoints and GRASP stage counts were selected by validation Macro-F1. Scores are means over training seeds 42, 43 and 44, expressed as percentages.
+
+| Method | Validation Macro-F1 | Test Macro-F1 | Test accuracy |
+| --- | ---: | ---: | ---: |
+| **Joint operator dictionary** | **40.72** | **38.62** | **52.33** |
+| Graph-aware gradient optimization | 39.32 | 34.59 | 49.05 |
+| Gradient optimization without the graph metric | 39.31 | 34.52 | 48.77 |
+| Tensor Fusion | 38.94 | 36.10 | 47.63 |
+| Graph Concat | 37.56 | 34.43 | 48.59 |
+| OptiBottle-G | 36.70 | 32.30 | 46.59 |
+| Graph-conditioned Multi-LoRA | 33.23 | 27.64 | 43.95 |
+| GRASP (stagewise residual pursuit) | 32.62 | 27.83 | 46.17 |
+| Node Concat | 31.50 | 27.74 | 46.35 |
+
+The jointly trained dictionary led on all three reported metrics and beat Graph Concat on test Macro-F1 in every seed, with a mean gain of 4.19 percentage points. Tensor Fusion had the highest test Macro-F1 among the five proposed methods and beat Graph Concat on this metric in every seed, with mean test accuracy 0.96 points lower. Adding the graph metric to gradient optimization improved mean test Macro-F1 by 0.07 points over the matched control.
+
+GRASP trailed joint training with the same operator dictionary. With a 30-epoch base model, GRASP raised mean validation Macro-F1 from 21.96% to 25.55%, while mean test Macro-F1 went from 21.93% to 21.62%. OptiBottle-G trailed Graph Concat. Multi-LoRA used low-rank adapters on frozen embeddings, with encoder fine-tuning and DIVERGE integration left for future evaluation.
+
+The joint dictionary is the strongest candidate for follow-up. Ablate cross-modal interactions and one- and two-hop operators separately to measure what drives its gain. Tensor Fusion is the strongest follow-up among the five proposed methods by test Macro-F1. These results characterize one induced subgraph and one fixed data split. Benchmark comparisons are needed to assess competitiveness with published methods.
+
+Run from the repository root with the Movies feature cache available. The [experiment runner](mdiv/idea_pilot.py) accepts `--cache` to specify the feature file.
+
+```powershell
+python -m mdiv.idea_pilot
+python -m mdiv.idea_pilot --methods node_concat grasp --epochs 30 --output reports/idea_pilot/movies_short_base.json
+```
+
+The runs write per-seed metrics and GRASP stage histories to `reports/idea_pilot/movies.json` and `reports/idea_pilot/movies_short_base.json`. All 33 runs completed on an RTX 5070 (12 GB), with a maximum of 634 MiB of GPU memory reserved by PyTorch.
+
 ## Run stages and experiments
 
 ### Tune hyperparameters on validation
