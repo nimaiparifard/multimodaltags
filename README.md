@@ -282,6 +282,281 @@ The separate half-graph Joint Dictionary search used final seeds 45?47.
 | baseline | 96 | 0.001 | 0.25 | 51.45 / 37.46 |
 | tuned | 160 | 0.002 | 0.5 | 52.25 / 40.00 |
 
+## Overnight benchmark results
+
+Results below come from the completed overnight queue. They use final seeds 42–44 and report mean test Accuracy and Macro-F1 with sample standard deviations across recorded seeds. Hyperparameters and blend weights were chosen with validation data. Paper-style schedules use the local split and feature cache. The overnight search used its own budget, so compare models within a given experiment before comparing scores with earlier tables.
+
+| Dataset and features | Highest Accuracy | Highest Macro-F1 |
+| --- | --- | --- |
+| Movies with Llama Vision 11B | `sign_ensemble__sign_order_sensitive` (60.47%) | `sign_ensemble__sign_variance` (55.19%) |
+| Movies with Qwen2-VL 7B | `sign_ensemble__sign_learnable_diverse` (60.06%) | `sign_learnable_random` (54.53%) |
+| Movies with CLIP | `sign_late` (53.37%) | `sign_early` (47.74%) |
+| Movies with Llama 8B + CLIP | `sign_joint_ensemble` (57.50%) | `sign_joint_ensemble` (51.54%) |
+| Ele-fashion transfer | `sign_ensemble__sign_order_sensitive` (87.88%) | `sign_ensemble__sign_order_sensitive` (76.85%) |
+
+The transfer used these three Movies validation finalists. Each was retuned on ele-fashion.
+
+| Transferred method | Source encoder | Movies search Macro-F1 (%) | Ele-fashion Accuracy (%) | Ele-fashion Macro-F1 (%) |
+| --- | --- | ---: | ---: | ---: |
+| `sign_ensemble__sign_order_sensitive` | Movies with Qwen2-VL 7B | 58.46 | 87.88 ± 0.06 | 76.85 ± 0.14 |
+| `sign_ensemble__sign_modal_graphs` | Movies with Qwen2-VL 7B | 58.37 | 87.75 ± 0.04 | 76.74 ± 0.11 |
+| `sign_ensemble__sign_learnable_diverse` | Movies with Qwen2-VL 7B | 58.05 | 87.84 ± 0.07 | 76.76 ± 0.18 |
+
+Four CLIP runs were interrupted by a Windows file-replacement error while writing `SUMMARY.md`. The table shows any final seeds already saved to JSON and marks these rows as partial. Conditional blends that fell below the validation Accuracy threshold are marked as skipped.
+
+<details>
+<summary>Movies with Llama Vision 11B — 65 rows</summary>
+
+| Method | Track | Status | Seeds | Accuracy (%) | Macro-F1 (%) | Blend weights (baseline / specialist) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `sign_ensemble` | Tuned | Complete | 3/3 | 59.72 ± 0.33 | 54.44 ± 0.59 | — |
+| `sign_full` | Tuned | Complete | 3/3 | 59.16 ± 0.29 | 53.43 ± 0.48 | — |
+| `campa_tuned` | Tuned | Complete | 3/3 | 21.09 ± 17.47 | 4.82 ± 6.63 | — |
+| `recog_res_tuned` | Tuned | Complete | 3/3 | 58.81 ± 0.35 | 52.38 ± 1.22 | — |
+| `recog_sim_tuned` | Tuned | Complete | 3/3 | 57.74 ± 0.12 | 51.05 ± 0.33 | — |
+| `sign_fixed_diverse` | Tuned | Complete | 3/3 | 58.98 ± 0.19 | 52.72 ± 0.54 | — |
+| `sign_learnable_same` | Tuned | Complete | 3/3 | 59.75 ± 0.36 | 54.61 ± 0.72 | — |
+| `sign_learnable_random` | Tuned | Complete | 3/3 | 59.58 ± 0.49 | 54.53 ± 0.38 | — |
+| `sign_learnable_diverse` | Tuned | Complete | 3/3 | 59.38 ± 0.11 | 53.94 ± 0.47 | — |
+| `sign_whitened` | Tuned | Complete | 3/3 | 58.89 ± 0.54 | 53.42 ± 0.80 | — |
+| `sign_modal_graphs` | Tuned | Complete | 3/3 | 59.42 ± 0.39 | 54.04 ± 0.92 | — |
+| `sign_cross_paths` | Tuned | Complete | 3/3 | 59.92 ± 0.25 | 54.56 ± 0.23 | — |
+| `sign_order_sensitive` | Tuned | Complete | 3/3 | 60.03 ± 0.24 | 54.95 ± 0.14 | — |
+| `sign_variance` | Tuned | Complete | 3/3 | 59.41 ± 0.19 | 54.22 ± 0.54 | — |
+| `sign_adaptive` | Tuned | Complete | 3/3 | 59.49 ± 0.35 | 53.23 ± 0.33 | — |
+| `sign_bilinear` | Tuned | Complete | 3/3 | 57.20 ± 1.06 | 49.73 ± 1.72 | — |
+| `sign_correct_smooth` | Tuned | Complete | 3/3 | 59.79 ± 0.23 | 54.17 ± 0.33 | — |
+| `mlp` | Tuned | Complete | 3/3 | 57.70 ± 0.44 | 49.71 ± 0.55 | — |
+| `gcn` | Tuned | Complete | 3/3 | 54.18 ± 0.30 | 48.30 ± 0.15 | — |
+| `graphsage` | Tuned | Complete | 3/3 | 57.56 ± 0.17 | 51.02 ± 0.89 | — |
+| `gat` | Tuned | Complete | 3/3 | 55.42 ± 0.20 | 49.82 ± 0.51 | — |
+| `sgc` | Tuned | Complete | 3/3 | 52.68 ± 0.42 | 46.78 ± 0.31 | — |
+| `sign_early` | Tuned | Complete | 3/3 | 59.07 ± 0.35 | 53.54 ± 0.79 | — |
+| `sign_late` | Tuned | Complete | 3/3 | 58.38 ± 1.17 | 51.99 ± 1.48 | — |
+| `acm_early` | Tuned | Complete | 3/3 | 56.37 ± 0.12 | 47.66 ± 0.68 | — |
+| `acm_late` | Tuned | Complete | 3/3 | 57.21 ± 0.38 | 47.29 ± 2.09 | — |
+| `gpr_ppr` | Tuned | Complete | 3/3 | 55.65 ± 0.98 | 50.24 ± 0.58 | — |
+| `gpr_random` | Tuned | Complete | 3/3 | 54.87 ± 0.42 | 48.62 ± 1.87 | — |
+| `gpr_ensemble_same` | Tuned | Complete | 3/3 | 56.11 ± 0.75 | 51.09 ± 0.85 | — |
+| `gpr_ensemble_diverse` | Tuned | Complete | 3/3 | 58.03 ± 0.80 | 52.17 ± 0.83 | — |
+| `bernnet` | Tuned | Complete | 3/3 | 58.58 ± 0.07 | 51.58 ± 0.21 | — |
+| `revgat_reimpl` | Tuned | Complete | 3/3 | 54.16 ± 1.29 | 48.96 ± 0.79 | — |
+| `tfe_early` | Tuned | Complete | 3/3 | 54.87 ± 0.42 | 48.12 ± 0.37 | — |
+| `tfe_late` | Tuned | Complete | 3/3 | 56.00 ± 0.92 | 48.58 ± 0.96 | — |
+| `supra_base` | Tuned | Complete | 3/3 | 58.52 ± 0.26 | 52.49 ± 0.31 | — |
+| `supra_aux` | Tuned | Complete | 3/3 | 58.88 ± 0.44 | 52.97 ± 0.29 | — |
+| `campa_reimpl` | Tuned | Complete | 3/3 | 57.92 ± 0.14 | 50.58 ± 0.27 | — |
+| `recog_sim_sage_reimpl` | Tuned | Complete | 3/3 | 58.00 ± 0.55 | 53.36 ± 0.93 | — |
+| `recog_res_sage_reimpl` | Tuned | Complete | 3/3 | 56.87 ± 1.54 | 51.25 ± 0.65 | — |
+| `mmgcn_adapted` | Tuned | Complete | 3/3 | 36.54 ± 2.47 | 23.49 ± 2.74 | — |
+| `mgat_adapted` | Tuned | Complete | 3/3 | 43.61 ± 0.22 | 18.04 ± 0.09 | — |
+| `lgmrec_adapted` | Tuned | Complete | 3/3 | 56.18 ± 0.36 | 51.10 ± 0.63 | — |
+| `dgf_supervised` | Tuned | Complete | 3/3 | 56.80 ± 0.33 | 50.68 ± 1.05 | — |
+| `nsg_moe_reimpl` | Tuned | Complete | 3/3 | 54.29 ± 0.59 | 46.99 ± 1.28 | — |
+| `joint` | Tuned | Complete | 3/3 | 59.72 ± 0.15 | 52.68 ± 0.62 | — |
+| `sign_ensemble__sign_fixed_diverse` | Probability blend | Complete | 3/3 | 60.25 ± 0.10 | 54.64 ± 0.27 | 40% / 60% |
+| `sign_ensemble__sign_learnable_same` | Probability blend | Complete | 3/3 | 60.03 ± 0.08 | 55.00 ± 0.64 | 20% / 80% |
+| `sign_ensemble__sign_learnable_random` | Probability blend | Complete | 3/3 | 59.58 ± 0.49 | 54.53 ± 0.38 | 0% / 100% |
+| `sign_ensemble__sign_learnable_diverse` | Probability blend | Complete | 3/3 | 59.66 ± 0.15 | 54.20 ± 0.47 | 20% / 80% |
+| `sign_ensemble__sign_whitened` | Probability blend | Complete | 3/3 | 59.37 ± 0.18 | 53.85 ± 0.64 | 30% / 70% |
+| `sign_ensemble__sign_modal_graphs` | Probability blend | Complete | 3/3 | 59.68 ± 0.06 | 54.35 ± 0.30 | 10% / 90% |
+| `sign_ensemble__sign_cross_paths` | Probability blend | Complete | 3/3 | 60.12 ± 0.08 | 54.62 ± 0.10 | 20% / 80% |
+| `sign_ensemble__sign_order_sensitive` | Probability blend | Complete | 3/3 | 60.47 ± 0.12 | 55.03 ± 0.34 | 30% / 70% |
+| `sign_ensemble__sign_variance` | Probability blend | Complete | 3/3 | 60.31 ± 0.11 | 55.19 ± 0.58 | 50% / 50% |
+| `sign_ensemble__sign_adaptive` | Probability blend | Complete | 3/3 | 60.32 ± 0.46 | 54.44 ± 0.44 | 30% / 70% |
+| `sign_ensemble__sign_bilinear` | Probability blend | Complete | 3/3 | 60.26 ± 0.51 | 54.56 ± 1.08 | 50% / 50% |
+| `sign_ensemble__sign_full` | Probability blend | Complete | 3/3 | 59.73 ± 0.23 | 54.51 ± 0.55 | 80% / 20% |
+| `sign_ensemble__campa_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__campa_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_ensemble__recog_res_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__recog_res_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_ensemble__recog_sim_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__recog_sim_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `campa_tuned` | Paper-style schedule | Complete | 3/3 | 11.00 ± 0.00 | 0.99 ± 0.00 | — |
+| `recog_res_tuned` | Paper-style schedule | Complete | 3/3 | 56.00 ± 0.08 | 50.47 ± 0.42 | — |
+
+</details>
+
+<details>
+<summary>Movies with Qwen2-VL 7B — 64 rows</summary>
+
+| Method | Track | Status | Seeds | Accuracy (%) | Macro-F1 (%) | Blend weights (baseline / specialist) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `sign_ensemble` | Tuned | Complete | 3/3 | 59.11 ± 0.43 | 52.78 ± 0.19 | — |
+| `sign_full` | Tuned | Complete | 3/3 | 57.80 ± 0.33 | 51.64 ± 0.62 | — |
+| `campa_tuned` | Tuned | Complete | 3/3 | 11.00 ± 0.00 | 0.99 ± 0.00 | — |
+| `recog_res_tuned` | Tuned | Complete | 3/3 | 57.45 ± 0.11 | 50.65 ± 0.74 | — |
+| `recog_sim_tuned` | Tuned | Complete | 3/3 | 57.73 ± 0.24 | 51.46 ± 0.70 | — |
+| `sign_fixed_diverse` | Tuned | Complete | 3/3 | 58.92 ± 0.08 | 53.09 ± 0.30 | — |
+| `sign_learnable_same` | Tuned | Complete | 3/3 | 59.62 ± 0.35 | 54.11 ± 0.46 | — |
+| `sign_learnable_random` | Tuned | Complete | 3/3 | 59.65 ± 1.17 | 54.53 ± 1.31 | — |
+| `sign_learnable_diverse` | Tuned | Complete | 3/3 | 59.42 ± 0.50 | 53.96 ± 1.53 | — |
+| `sign_whitened` | Tuned | Complete | 3/3 | 58.69 ± 0.05 | 53.29 ± 0.15 | — |
+| `sign_modal_graphs` | Tuned | Complete | 3/3 | 59.35 ± 0.43 | 53.73 ± 1.04 | — |
+| `sign_cross_paths` | Tuned | Complete | 3/3 | 58.88 ± 0.23 | 53.73 ± 0.91 | — |
+| `sign_order_sensitive` | Tuned | Complete | 3/3 | 58.66 ± 0.40 | 53.21 ± 0.49 | — |
+| `sign_variance` | Tuned | Complete | 3/3 | 58.93 ± 0.15 | 53.09 ± 0.60 | — |
+| `sign_adaptive` | Tuned | Complete | 3/3 | 59.49 ± 0.44 | 53.57 ± 0.36 | — |
+| `sign_bilinear` | Tuned | Complete | 3/3 | 57.08 ± 0.30 | 49.58 ± 0.79 | — |
+| `sign_correct_smooth` | Tuned | Complete | 3/3 | 59.42 ± 0.44 | 53.46 ± 1.12 | — |
+| `mlp` | Tuned | Complete | 3/3 | 57.05 ± 0.09 | 48.63 ± 1.04 | — |
+| `gcn` | Tuned | Complete | 3/3 | 53.47 ± 0.54 | 47.58 ± 0.57 | — |
+| `graphsage` | Tuned | Complete | 3/3 | 57.11 ± 0.53 | 50.53 ± 0.66 | — |
+| `gat` | Tuned | Complete | 3/3 | 55.01 ± 0.31 | 48.86 ± 0.67 | — |
+| `sgc` | Tuned | Complete | 3/3 | 51.73 ± 0.38 | 47.49 ± 0.93 | — |
+| `sign_early` | Tuned | Complete | 3/3 | 58.46 ± 0.96 | 52.59 ± 1.20 | — |
+| `sign_late` | Tuned | Complete | 3/3 | 58.35 ± 0.55 | 51.60 ± 0.76 | — |
+| `acm_early` | Tuned | Complete | 3/3 | 57.41 ± 0.93 | 50.12 ± 1.39 | — |
+| `acm_late` | Tuned | Complete | 3/3 | 57.74 ± 0.66 | 49.33 ± 2.66 | — |
+| `gpr_ppr` | Tuned | Complete | 3/3 | 54.73 ± 0.27 | 50.86 ± 0.54 | — |
+| `gpr_random` | Tuned | Complete | 3/3 | 56.68 ± 1.05 | 51.98 ± 1.28 | — |
+| `gpr_ensemble_same` | Tuned | Complete | 3/3 | 55.28 ± 0.40 | 50.64 ± 0.10 | — |
+| `gpr_ensemble_diverse` | Tuned | Complete | 3/3 | 58.15 ± 0.91 | 53.01 ± 0.62 | — |
+| `bernnet` | Tuned | Complete | 3/3 | 57.73 ± 0.28 | 50.05 ± 0.34 | — |
+| `revgat_reimpl` | Tuned | Complete | 3/3 | 54.57 ± 0.21 | 48.46 ± 1.36 | — |
+| `tfe_early` | Tuned | Complete | 3/3 | 56.16 ± 0.41 | 49.15 ± 0.54 | — |
+| `tfe_late` | Tuned | Complete | 3/3 | 55.27 ± 0.43 | 49.29 ± 1.20 | — |
+| `supra_base` | Tuned | Complete | 3/3 | 58.17 ± 0.64 | 51.98 ± 0.91 | — |
+| `supra_aux` | Tuned | Complete | 3/3 | 58.44 ± 0.45 | 52.55 ± 1.03 | — |
+| `campa_reimpl` | Tuned | Complete | 3/3 | 55.47 ± 0.63 | 49.86 ± 1.64 | — |
+| `recog_sim_sage_reimpl` | Tuned | Complete | 3/3 | 57.41 ± 0.70 | 51.46 ± 0.41 | — |
+| `mmgcn_adapted` | Tuned | Complete | 3/3 | 35.50 ± 1.83 | 23.35 ± 0.88 | — |
+| `mgat_adapted` | Tuned | Complete | 3/3 | 42.16 ± 1.93 | 17.85 ± 0.77 | — |
+| `lgmrec_adapted` | Tuned | Complete | 3/3 | 54.76 ± 0.38 | 51.03 ± 0.22 | — |
+| `dgf_supervised` | Tuned | Complete | 3/3 | 56.25 ± 0.24 | 51.44 ± 0.54 | — |
+| `nsg_moe_reimpl` | Tuned | Complete | 3/3 | 55.08 ± 0.47 | 46.87 ± 0.54 | — |
+| `joint` | Tuned | Complete | 3/3 | 58.80 ± 0.34 | 51.89 ± 0.42 | — |
+| `sign_ensemble__sign_fixed_diverse` | Probability blend | Complete | 3/3 | 59.95 ± 0.17 | 53.78 ± 0.14 | 40% / 60% |
+| `sign_ensemble__sign_learnable_same` | Probability blend | Complete | 3/3 | 59.81 ± 0.19 | 54.22 ± 0.24 | 10% / 90% |
+| `sign_ensemble__sign_learnable_random` | Probability blend | Complete | 3/3 | 59.65 ± 1.17 | 54.53 ± 1.31 | 0% / 100% |
+| `sign_ensemble__sign_learnable_diverse` | Probability blend | Complete | 3/3 | 60.06 ± 0.30 | 54.22 ± 0.73 | 50% / 50% |
+| `sign_ensemble__sign_whitened` | Probability blend | Complete | 3/3 | 59.72 ± 0.08 | 53.70 ± 0.23 | 40% / 60% |
+| `sign_ensemble__sign_modal_graphs` | Probability blend | Complete | 3/3 | 59.49 ± 0.58 | 53.80 ± 0.89 | 20% / 80% |
+| `sign_ensemble__sign_cross_paths` | Probability blend | Complete | 3/3 | 58.88 ± 0.23 | 53.73 ± 0.91 | 0% / 100% |
+| `sign_ensemble__sign_order_sensitive` | Probability blend | Complete | 3/3 | 59.52 ± 0.00 | 53.88 ± 0.15 | 40% / 60% |
+| `sign_ensemble__sign_variance` | Probability blend | Complete | 3/3 | 59.27 ± 0.30 | 53.37 ± 0.90 | 10% / 90% |
+| `sign_ensemble__sign_adaptive` | Probability blend | Complete | 3/3 | 59.83 ± 0.43 | 54.25 ± 0.41 | 40% / 60% |
+| `sign_ensemble__sign_bilinear` | Probability blend | Complete | 3/3 | 59.37 ± 0.14 | 52.86 ± 0.27 | 60% / 40% |
+| `sign_ensemble__sign_full` | Probability blend | Complete | 3/3 | 59.24 ± 0.17 | 52.82 ± 0.46 | 80% / 20% |
+| `sign_ensemble__campa_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__campa_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_ensemble__recog_res_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__recog_res_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_ensemble__recog_sim_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `sign_full__recog_sim_tuned` | Probability blend | Skipped by validation gate | 0/3 | — | — | — |
+| `campa_tuned` | Paper-style schedule | Complete | 3/3 | 11.00 ± 0.00 | 0.99 ± 0.00 | — |
+| `recog_res_tuned` | Paper-style schedule | Complete | 3/3 | 56.65 ± 0.81 | 51.38 ± 0.89 | — |
+
+</details>
+
+<details>
+<summary>Movies with CLIP — 42 rows</summary>
+
+| Method | Track | Status | Seeds | Accuracy (%) | Macro-F1 (%) | Blend weights (baseline / specialist) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `node_concat` | Tuned | Complete | 3/3 | 48.63 ± 0.43 | 38.99 ± 0.82 | — |
+| `graph_concat` | Tuned | Complete | 3/3 | 51.27 ± 0.20 | 43.89 ± 0.72 | — |
+| `grasp` | Tuned | Complete | 3/3 | 48.83 ± 0.12 | 37.03 ± 0.95 | — |
+| `optibottle` | Tuned | Complete | 3/3 | 48.18 ± 0.57 | 40.68 ± 0.63 | — |
+| `gradient_plain` | Tuned | Complete | 3/3 | 49.14 ± 1.17 | 41.19 ± 0.95 | — |
+| `gradient_graph` | Tuned | Complete | 3/3 | 49.70 ± 1.41 | 41.58 ± 0.49 | — |
+| `multi_lora` | Tuned | Complete | 3/3 | 45.67 ± 0.56 | 37.87 ± 0.78 | — |
+| `tensor_fusion` | Tuned | Partial (write error) | 0/3 | — | — | — |
+| `same_init` | Tuned | Complete | 3/3 | 51.38 ± 0.54 | 42.91 ± 0.76 | — |
+| `cross_modal` | Tuned | Complete | 3/3 | 52.41 ± 0.70 | 43.95 ± 0.99 | — |
+| `joint_diversity` | Tuned | Complete | 3/3 | 52.65 ± 0.45 | 44.33 ± 0.11 | — |
+| `sparse` | Tuned | Complete | 3/3 | 45.56 ± 0.18 | 42.14 ± 0.04 | — |
+| `lora_gaussian` | Tuned | Complete | 3/3 | 51.96 ± 0.56 | 42.46 ± 0.76 | — |
+| `lora` | Tuned | Complete | 3/3 | 52.21 ± 0.12 | 43.41 ± 0.67 | — |
+| `mlp` | Tuned | Partial (write error) | 0/3 | — | — | — |
+| `gcn` | Tuned | Complete | 3/3 | 50.19 ± 0.14 | 45.18 ± 0.30 | — |
+| `graphsage` | Tuned | Complete | 3/3 | 51.32 ± 0.24 | 43.87 ± 1.05 | — |
+| `gat` | Tuned | Partial (write error) | 0/3 | — | — | — |
+| `sgc` | Tuned | Complete | 3/3 | 46.26 ± 0.32 | 42.34 ± 0.41 | — |
+| `sign_early` | Tuned | Complete | 3/3 | 53.18 ± 0.15 | 47.74 ± 0.68 | — |
+| `sign_late` | Tuned | Complete | 3/3 | 53.37 ± 0.47 | 46.03 ± 1.08 | — |
+| `acm_early` | Tuned | Complete | 3/3 | 51.19 ± 0.31 | 41.78 ± 0.90 | — |
+| `acm_late` | Tuned | Complete | 3/3 | 50.46 ± 0.59 | 38.04 ± 2.37 | — |
+| `gpr_ppr` | Tuned | Complete | 3/3 | 50.73 ± 0.75 | 45.90 ± 1.74 | — |
+| `gpr_random` | Tuned | Complete | 3/3 | 51.04 ± 2.10 | 45.08 ± 2.17 | — |
+| `gpr_ensemble_same` | Tuned | Complete | 3/3 | 51.36 ± 0.21 | 46.73 ± 0.96 | — |
+| `gpr_ensemble_diverse` | Tuned | Partial (write error) | 0/3 | — | — | — |
+| `bernnet` | Tuned | Complete | 3/3 | 51.95 ± 0.85 | 43.65 ± 1.24 | — |
+| `revgat_reimpl` | Tuned | Complete | 3/3 | 51.32 ± 0.75 | 45.56 ± 0.46 | — |
+| `tfe_early` | Tuned | Complete | 3/3 | 49.52 ± 1.07 | 40.84 ± 1.16 | — |
+| `tfe_late` | Tuned | Complete | 3/3 | 49.68 ± 0.45 | 40.62 ± 1.06 | — |
+| `supra_base` | Tuned | Complete | 3/3 | 53.27 ± 0.55 | 47.04 ± 1.08 | — |
+| `supra_aux` | Tuned | Complete | 3/3 | 52.84 ± 0.25 | 46.71 ± 0.67 | — |
+| `campa_reimpl` | Tuned | Complete | 3/3 | 49.26 ± 1.11 | 43.40 ± 0.86 | — |
+| `recog_sim_sage_reimpl` | Tuned | Complete | 3/3 | 51.77 ± 1.14 | 44.90 ± 0.50 | — |
+| `recog_res_sage_reimpl` | Tuned | Complete | 3/3 | 51.10 ± 0.75 | 44.03 ± 0.45 | — |
+| `mmgcn_adapted` | Tuned | Complete | 3/3 | 32.06 ± 0.93 | 16.40 ± 5.07 | — |
+| `mgat_adapted` | Tuned | Complete | 3/3 | 37.96 ± 2.72 | 14.47 ± 0.39 | — |
+| `lgmrec_adapted` | Tuned | Complete | 3/3 | 48.44 ± 0.47 | 43.77 ± 0.97 | — |
+| `dgf_supervised` | Tuned | Complete | 3/3 | 48.08 ± 0.33 | 41.51 ± 0.32 | — |
+| `nsg_moe_reimpl` | Tuned | Complete | 3/3 | 48.31 ± 0.61 | 38.33 ± 0.33 | — |
+| `joint` | Tuned | Complete | 3/3 | 52.81 ± 0.15 | 43.47 ± 1.38 | — |
+
+</details>
+
+<details>
+<summary>Movies with Llama 8B + CLIP — 33 rows</summary>
+
+| Method | Track | Status | Seeds | Accuracy (%) | Macro-F1 (%) | Blend weights (baseline / specialist) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `mlp` | Tuned | Complete | 3/3 | 53.64 ± 0.37 | 46.60 ± 0.93 | — |
+| `gcn` | Tuned | Complete | 3/3 | 51.50 ± 0.66 | 45.79 ± 0.66 | — |
+| `graphsage` | Tuned | Complete | 3/3 | 54.77 ± 0.18 | 48.23 ± 0.56 | — |
+| `gat` | Tuned | Complete | 3/3 | 53.63 ± 0.34 | 48.24 ± 0.32 | — |
+| `sgc` | Tuned | Complete | 3/3 | 49.92 ± 0.31 | 44.97 ± 0.38 | — |
+| `sign_early` | Tuned | Complete | 3/3 | 56.32 ± 0.40 | 50.92 ± 0.27 | — |
+| `sign_late` | Tuned | Complete | 3/3 | 55.57 ± 0.40 | 48.30 ± 0.78 | — |
+| `acm_early` | Tuned | Complete | 3/3 | 55.24 ± 0.29 | 47.97 ± 0.41 | — |
+| `acm_late` | Tuned | Complete | 3/3 | 54.40 ± 0.59 | 44.68 ± 0.62 | — |
+| `gpr_ppr` | Tuned | Complete | 3/3 | 52.60 ± 0.28 | 48.03 ± 0.68 | — |
+| `gpr_random` | Tuned | Complete | 3/3 | 53.96 ± 0.74 | 48.99 ± 0.52 | — |
+| `gpr_ensemble_same` | Tuned | Complete | 3/3 | 53.62 ± 0.28 | 49.30 ± 0.32 | — |
+| `gpr_ensemble_diverse` | Tuned | Complete | 3/3 | 55.14 ± 0.56 | 50.16 ± 0.46 | — |
+| `bernnet` | Tuned | Complete | 3/3 | 54.68 ± 0.67 | 48.12 ± 0.41 | — |
+| `revgat_reimpl` | Tuned | Complete | 3/3 | 53.50 ± 0.46 | 48.06 ± 0.14 | — |
+| `tfe_early` | Tuned | Complete | 3/3 | 53.27 ± 0.74 | 45.41 ± 0.36 | — |
+| `tfe_late` | Tuned | Complete | 3/3 | 52.84 ± 0.48 | 45.87 ± 0.33 | — |
+| `supra_base` | Tuned | Complete | 3/3 | 55.06 ± 0.09 | 48.73 ± 0.93 | — |
+| `supra_aux` | Tuned | Complete | 3/3 | 55.66 ± 0.23 | 50.29 ± 0.42 | — |
+| `campa_reimpl` | Tuned | Complete | 3/3 | 53.22 ± 0.33 | 46.38 ± 0.43 | — |
+| `recog_sim_sage_reimpl` | Tuned | Complete | 3/3 | 54.48 ± 0.50 | 47.44 ± 0.39 | — |
+| `recog_res_sage_reimpl` | Tuned | Complete | 3/3 | 53.60 ± 0.57 | 47.58 ± 0.12 | — |
+| `mmgcn_adapted` | Tuned | Complete | 3/3 | 32.66 ± 0.76 | 15.80 ± 0.32 | — |
+| `mgat_adapted` | Tuned | Complete | 3/3 | 36.83 ± 0.32 | 14.78 ± 0.48 | — |
+| `lgmrec_adapted` | Tuned | Complete | 3/3 | 53.74 ± 0.18 | 48.04 ± 0.49 | — |
+| `dgf_supervised` | Tuned | Complete | 3/3 | 52.45 ± 0.66 | 46.47 ± 0.37 | — |
+| `nsg_moe_reimpl` | Tuned | Complete | 3/3 | 52.31 ± 1.45 | 44.71 ± 1.15 | — |
+| `joint` | Tuned | Complete | 3/3 | 56.31 ± 0.58 | 49.11 ± 0.41 | — |
+| `seed_ensemble` | Tuned | Complete | 3/3 | 56.39 ± 0.35 | 48.79 ± 0.39 | — |
+| `diverse_filters` | Tuned | Complete | 3/3 | 55.03 ± 0.08 | 49.15 ± 0.21 | — |
+| `diversity_ensemble` | Tuned | Complete | 3/3 | 54.87 ± 0.73 | 48.40 ± 1.59 | — |
+| `sign_joint_ensemble` | Tuned | Complete | 3/3 | 57.50 ± 0.30 | 51.54 ± 0.36 | — |
+| `sign_diverse_filters` | Tuned | Complete | 3/3 | 56.46 ± 0.21 | 50.81 ± 0.39 | — |
+
+</details>
+
+<details>
+<summary>Ele-fashion transfer — 7 rows</summary>
+
+| Method | Track | Status | Seeds | Accuracy (%) | Macro-F1 (%) | Blend weights (baseline / specialist) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `sign_ensemble` | Tuned | Complete | 3/3 | 87.76 ± 0.04 | 76.74 ± 0.10 | — |
+| `sign_order_sensitive` | Tuned | Complete | 3/3 | 87.66 ± 0.06 | 76.39 ± 0.19 | — |
+| `sign_modal_graphs` | Tuned | Complete | 3/3 | 87.67 ± 0.08 | 76.19 ± 0.11 | — |
+| `sign_learnable_diverse` | Tuned | Complete | 3/3 | 87.71 ± 0.03 | 76.30 ± 0.07 | — |
+| `sign_ensemble__sign_order_sensitive` | Probability blend | Complete | 3/3 | 87.88 ± 0.06 | 76.85 ± 0.14 | 70% / 30% |
+| `sign_ensemble__sign_modal_graphs` | Probability blend | Complete | 3/3 | 87.75 ± 0.04 | 76.74 ± 0.11 | 100% / 0% |
+| `sign_ensemble__sign_learnable_diverse` | Probability blend | Complete | 3/3 | 87.84 ± 0.07 | 76.76 ± 0.18 | 80% / 20% |
+
+</details>
+
+Per-seed scores, selected configurations and error logs are in the local `reports/baselines/overnight/` directory. [Overnight protocol](baselines/README.md#overnight-movies-and-transfer-benchmark)
+
 ## Run stages and experiments
 
 ### Tune hyperparameters on validation
