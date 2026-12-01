@@ -80,6 +80,9 @@ graph and joint VLM representation controls as separate runs.
 
 ## Movies benchmark results
 
+The [overnight results](reports/baselines/overnight/SUMMARY.md) update as the
+extended SIGN, CAMPA, ReCoG, and transfer experiments finish.
+
 ### Full Movies baseline comparison
 
 Each cell shows mean test **Accuracy / Macro-F1 (%)** across model seeds 42?44. The main comparison uses the released directed Movies graph, a fixed 60/20/20 split, 120 epochs and validation Macro-F1 for checkpoint selection. The 31 variants account for 372 trials. The controls below bring the fixed-protocol total to 486 trials. Row-level metrics, parameter counts and source hashes are in `reports/baselines/`. Adaptation details are in the [baseline guide](baselines/README.md).

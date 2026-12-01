@@ -107,3 +107,53 @@ Use `--reuse-search <report-directory>` with a fresh `--output` to reuse
 completed validation selections after checking the data, settings and candidate
 grid. The runner refits the selected models to regenerate validation
 probabilities and final-seed scores, and records the originating code hashes.
+
+## Overnight Movies and transfer benchmark
+
+```powershell
+python -u -m baselines.nightly.run --paper-schedule --baseline-matrix
+```
+
+The queue writes [SUMMARY.md](../reports/baselines/overnight/SUMMARY.md) as
+results arrive. The output directory also contains per-encoder JSON reports,
+the transfer decision, and the final status in `queue.json`. Results resume at
+the recorded search and final-seed boundaries with identical code, data and
+training budgets. On Windows the worker requests a system idle-sleep inhibitor
+for the lifetime of the run. The background launch log is
+`reports/baselines/overnight/stdout.log`.
+
+The primary comparison uses the directed Movies graph, the existing Qwen and
+Llama Vision caches, and the existing split. Each method screens six settings
+for 25 epochs on seed 173. Its top two settings run up to 65 epochs on seeds
+173 and 174. Validation Macro-F1 selects the setting for 120-epoch training on
+seeds 42–44. CAMPA uses minibatch updates and each report records optimizer
+steps. The broader sweep covers the existing clean-node baselines and pilot
+families. It reuses completed hybrid searches when their feature and split
+hashes match. Corrupted/missing-modality experiments use the separate router
+tuning protocol described in the root README.
+
+The new SIGN models apply sparse propagation to learned modal projections.
+Within each member, each filter has its own SIGN branch projection. The
+ablation family compares fixed coefficients, common, random and diverse
+initialization, response-Gram initialization, modality-weighted walks,
+ordered cross-modal paths, their symmetric and order-sensitive components,
+neighbor variance, node-dependent coefficients and bilinear fusion. The full
+variant combines learnable multi-basis filters with paths, variance, adaptive
+coefficients and a residual interaction term. The Correct and Smooth control
+uses only training labels for propagation.
+
+CAMPA uses four semantic propagation matrices, configurable propagation depth
+and mixture coefficients, trajectory attention, consistency-aware hop fusion
+and minibatch training. ReCoG refreshes the coarse candidates from learned
+features, trains the residual scorer and SAGE-style cross-modal updates jointly,
+and includes a similarity-refiner control. These are local adaptations.
+The paper-style rows use explicit configuration anchors on the local split
+because the exact published winning settings and sampling pipeline are not
+available here. Paper blends require higher validation Accuracy than the
+saved SIGN + Diverse Filters reference on the same encoder. [CAMPA](https://arxiv.org/html/2605.11468v1) · [ReCoG](https://arxiv.org/html/2608.22786v1)
+
+The three distinct highest-ranked architectures by local search validation
+Macro-F1 enter the ele-fashion stage if at least one finalist matches the
+same-encoder SIGN control on Movies test Macro-F1. Eligible models are retuned
+and retrained using the ele-fashion cache and split. A separately tuned
+ele-fashion SIGN ensemble provides a reference.
