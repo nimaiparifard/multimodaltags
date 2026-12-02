@@ -157,7 +157,7 @@ def fit_campa(model, paths, y, train, val, classes, cfg, epochs, metric, patienc
 
 
 def run_trial(method, graph, y, train, val, classes, cfg, epochs, seed, *,
-              checkpoint_metric="macro_f1", patience=0):
+              checkpoint_metric="macro_f1", patience=0, memory_efficient=False):
     args = argparse.Namespace(**cfg, epochs=epochs, patience=patience, label_smoothing=0.)
     torch.manual_seed(seed)
     if method in PILOTS + EXPERTS:
@@ -166,7 +166,8 @@ def run_trial(method, graph, y, train, val, classes, cfg, epochs, seed, *,
                   "sign_joint_ensemble", "sign_diverse_filters"):
         features = Features(graph, train, val)
         p, best, params, steps = hybrid_trial(method, features, features.prepare(method), y, train,
-                                               val, classes, cfg, epochs, seed, full_eval=True)
+                                               val, classes, cfg, epochs, seed, full_eval=True,
+                                               memory_efficient=memory_efficient)
         return p, best, params, steps
 
     members = 3 if method in SIGN_VARIANTS or "ensemble" in method else 1

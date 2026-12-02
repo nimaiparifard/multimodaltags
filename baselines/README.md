@@ -157,3 +157,146 @@ Macro-F1 enter the ele-fashion stage if at least one finalist matches the
 same-encoder SIGN control on Movies test Macro-F1. Eligible models are retuned
 and retrained using the ele-fashion cache and split. A separately tuned
 ele-fashion SIGN ensemble provides a reference.
+
+## MAGB multi-dataset filter comparison
+
+Run `python -u -m scripts.magb_filter_benchmark` from the repository root.
+The benchmark reads RoBERTa text and CLIP ViT-L/14 image
+embeddings and exported `topology.npz` files from `data/<dataset>/magb/`
+for Movies, Toys and Grocery from [the MAGB release](https://huggingface.co/datasets/Sherirto/MAGB/tree/main).
+Use `mdiv.diverse_cache topology` to export
+each released DGL graph. The three datasets use the same directed-graph
+60/20/20 split procedure and train-only feature scaling.
+
+Run `python -u -m scripts.magb_filter_benchmark --encoder llama11b` to
+repeat the protocol with the released Llama 3.2 Vision 11B text and image
+embeddings. Use the 512-token text export for Movies and the 256-token
+text exports for Toys and Grocery. Results go to
+`reports/baselines/magb-transfer-llama11b/`.
+
+Each experimental arm averages predictions from six members. Three
+members are SIGN in every arm. The other three use SIGN or the same,
+random, or diverse initialization of learnable polynomial filters.
+The member count is matched. Total trainable parameters can vary across
+architectures and selected widths.
+Each arm screens the same six configurations for 25 epochs, evaluates
+the top two at 65 epochs on validation seeds 173 and 174, and trains
+the chosen configuration for 120 epochs on final seeds 42–44.
+External baseline configurations are fixed. Every arm and baseline
+selects checkpoints by validation Macro-F1.
+
+The [summary](../reports/baselines/magb-transfer/SUMMARY.md) reports paired
+Macro-F1 differences against the six-member SIGN control. The dataset JSON
+files record search traces, model sizes, optimizer steps, and test-error
+changes by class. The ReCoG entry uses the local residual-SAGE
+reimplementation. A same-protocol TEAM run is pending.
+
+## Resumable Llama 11B architecture sweep
+
+From the repository root on Windows:
+
+```powershell
+.\scripts\run_llama11b_sweep.bat
+.\scripts\run_llama11b_sweep.bat --status
+```
+
+The default sweep tunes all 26 methods independently on Movies, Toys and
+Grocery. It covers the SIGN references, every SIGN variant in the nightly
+runner, the four six-member controls, the joint and filter expert families,
+and the SIGN + Diverse Filters probability blend. The blend weight is part
+of each screened configuration. External baseline results are available in
+the preceding fixed-protocol comparison.
+
+Each dataset and method screens 12 configurations for 35 epochs on seed
+173. The top three run for 80 epochs on seeds 173 and 174. The best
+mean validation Macro-F1 selects the configuration for final training at
+150 epochs on seeds 42–44. The default schedule records 1,638 trials.
+Checkpoint selection uses validation Macro-F1 throughout.
+
+`reports/baselines/llama11b-sweep/experiments.sqlite3` stores each trial's
+status, attempts, configuration, score, duration and error. The adjacent
+`EXPERIMENT_TRACKER.md` shows completed seeds and final means. Use the same
+command and output directory after a stop. A completed trial is skipped.
+A running, interrupted or failed trial starts again at epoch one. Dataset,
+code and protocol fingerprints prevent incompatible runs from sharing
+records. A writer lock prevents simultaneous training into the same tracker.
+
+The sweep saves reusable SIGN and filter predictions as CPU tensors under
+`predictions/<dataset>/<method>/`. The cache matches the model settings,
+epoch budget and seed. Probability blending uses these saved predictions
+on the CPU. If a blend is interrupted after one component finishes, its
+saved component can be reused on resume. The hybrid runner recomputes
+expert activations during backward and evaluates final predictions in
+1,024-node chunks. New GPU trials record peak allocated and reserved
+PyTorch memory in their SQLite metrics. The known tracker from before
+this update resumes in place and retains its completed trials.
+
+Use `--datasets` and `--methods` to select a subset in a separate
+`--output` directory. Run `--help` for the budget flags. Sample:
+
+```powershell
+.\scripts\run_llama11b_sweep.bat --datasets Movies --methods sign_learnable_diverse diverse_filters --output reports/baselines/llama11b-movies
+.\scripts\run_llama11b_sweep.bat --status --output reports/baselines/llama11b-movies
+```
+
+### Follow-up GNN backbone experiment
+
+Start this experiment after the Llama 11B sweep finishes. Use Movies,
+Toys, and Grocery with the same frozen Llama 11B text and image embeddings,
+directed graph, split indices and train-only feature scaling. Concatenate
+the two embedding streams for each standalone backbone. Compare GCN,
+mean GraphSAGE, GAT, RevGAT, and SIGN under this protocol.
+
+Use the MAGB RevGAT implementation for the main RevGAT result. Keep the
+local `revgat_reimpl` under its own name if used as an implementation
+control. Include a search candidate based on the MAGB RevGAT recipe,
+including three attention heads, edge dropout 0.25, and label smoothing
+0.1. Use the same search budget and selection metric across backbones.
+[MAGB experiment settings](https://arxiv.org/html/2410.09132#A3.SS2) ·
+[MAGB model code](https://github.com/sktsherlock/MAGB/tree/master/GNN/Library)
+
+Screen 12 configurations per dataset and backbone for 35 epochs on seed
+173. Run the top three for 80 epochs on seeds 173 and 174. Choose by mean
+validation Macro-F1 and train for 150 epochs on seeds 42–44. Tune hidden
+width, learning rate, dropout, weight decay and depth or hop count where
+supported. For attention models, include head count and attention or edge
+dropout in the same 12-candidate budget. Compare both validation-selected
+standalone backbones and the current tuned SIGN control. Report test
+Accuracy, Macro-F1, paired per-seed deltas, parameter counts, wall time,
+and peak GPU memory. Record actual optimizer steps when training schedules
+differ.
+
+Then freeze one validation-selected Diverse Filters branch per dataset.
+Compare each backbone alone, a two-member same-backbone ensemble using
+independently trained copies, and the backbone blended with that fixed
+filter branch. Apply the same blend-weight grid to the two-member arms on
+search-seed validation predictions and freeze the selected weights before
+final evaluation. Store branch probabilities on the CPU and reuse them
+across blends. Key the resumable tracker by dataset, backbone,
+configuration, stage, and seed, with a separate output directory for
+this follow-up.
+
+### اجرای مقایسه‌ی GNN backbone
+
+```powershell
+.\scripts\run_gnn_backbones.bat
+```
+
+The runner requires completed source finals for the requested methods and
+datasets. By default it crosses the 26 sweep methods with GCN, GraphSAGE,
+GAT, local RevGAT and SIGN-Early on all three datasets. It independently
+tunes each backbone on validation and reads each source method's own
+validation-selected configuration from SQLite. It compares prediction
+blends for the full matrix and direct branch replacement for the
+probability-based hybrids with a separate SIGN branch. Cross Paths and
+Adaptive retain their propagation operators in the blend. The
+same-backbone two-member ensemble is an additional reference. Ensemble
+member counts can differ when a source method is already an ensemble.
+
+This runner uses the repository's fixed-depth GCN, GraphSAGE, GAT and
+`revgat_reimpl`. It tunes width, dropout, learning rate and weight decay,
+plus SIGN hop count. The planned official MAGB RevGAT run and its
+attention-specific search are separate. Outputs and reusable CPU
+probabilities go to `reports/baselines/llama11b-gnn-backbones/`. Rerun the
+same command to resume. Use `--datasets`, `--methods`, and `--backbones`
+with a separate `--output` to run a subset.

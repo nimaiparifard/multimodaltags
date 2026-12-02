@@ -12,6 +12,7 @@ from statistics import mean
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
 
 from baselines.classic import SIGN
 from baselines.multimodal import build_extended
@@ -28,11 +29,15 @@ DEFAULT = dict(hidden=96, dropout=.25, lr=.001, weight_decay=.01, individual=.5,
 
 
 class ExpertEnsemble(nn.Module):
-    def __init__(self, experts):
+    def __init__(self, experts, checkpoint_members=False):
         super().__init__()
         self.experts = nn.ModuleList(experts)
+        self.checkpoint_members = checkpoint_members
 
     def forward(self, *inputs):
+        if self.training and self.checkpoint_members:
+            return torch.stack([checkpoint(model, *inputs, use_reentrant=False)
+                                for model in self.experts])
         return torch.stack([model(*inputs) for model in self.experts])
 
 
@@ -112,7 +117,8 @@ def member_model(method, features, full, classes, cfg, member):
     return SignHybrid(model, sign) if method.startswith("sign") else model
 
 
-def train_model(model, inputs, y, train, val, classes, cfg, epochs, collective, regularized, full_eval):
+def train_model(model, inputs, y, train, val, classes, cfg, epochs, collective, regularized, full_eval,
+                *, method=None, eval_batch_size=None):
     model = model.to(y.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     target, val_y = y[train], y[val]
@@ -151,13 +157,20 @@ def train_model(model, inputs, y, train, val, classes, cfg, epochs, collective, 
     if full_eval:
         model.load_state_dict(best_state)
         with torch.no_grad():
-            output = model(*inputs[0]).softmax(-1)
-            if collective:
-                output = output.mean(0)
+            if eval_batch_size is None:
+                output = model(*inputs[0]).softmax(-1)
+                if collective:
+                    output = output.mean(0)
+            else:
+                output = torch.empty((len(y), classes), device=y.device)
+                for rows in torch.arange(len(y), device=y.device).split(eval_batch_size):
+                    probs = model(*take(inputs[0], rows, method)).softmax(-1)
+                    output[rows] = probs.mean(0) if collective else probs
     return output, best_epoch, sum(p.numel() for p in model.parameters())
 
 
-def trial(method, features, inputs, y, train, val, classes, cfg, epochs, seed, full_eval=False):
+def trial(method, features, inputs, y, train, val, classes, cfg, epochs, seed, full_eval=False,
+          *, memory_efficient=False):
     collective = method in ("diverse_filters", *REGULARIZED)
     torch.manual_seed(seed)
     if method == "recog_res_sage_reimpl":
@@ -165,17 +178,21 @@ def trial(method, features, inputs, y, train, val, classes, cfg, epochs, seed, f
         model, full = build_extended(method, features.graph, classes, settings)
         inputs = (full,) * 3
     elif collective:
-        model = ExpertEnsemble(member_model(method, features, inputs[0], classes, cfg, i) for i in range(3))
+        model = ExpertEnsemble(
+            (member_model(method, features, inputs[0], classes, cfg, i) for i in range(3)),
+            checkpoint_members=memory_efficient,
+        )
+    eval_options = dict(method=method, eval_batch_size=1024) if memory_efficient else {}
     if collective or method == "recog_res_sage_reimpl":
         probs, epoch, params = train_model(model, inputs, y, train, val, classes, cfg, epochs,
-                                           collective, method in REGULARIZED, full_eval)
+                                           collective, method in REGULARIZED, full_eval, **eval_options)
         return probs, [epoch], params, epochs
     outputs, best_epochs, params = [], [], 0
     for member in range(3):
         torch.manual_seed(seed + member * 1000)
         model = member_model(method, features, inputs[0], classes, cfg, member)
         probs, epoch, count = train_model(model, inputs, y, train, val, classes, cfg, epochs,
-                                         False, False, full_eval)
+                                         False, False, full_eval, **eval_options)
         outputs.append(probs)
         best_epochs.append(epoch)
         params += count
