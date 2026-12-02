@@ -94,7 +94,7 @@ def response_statistics(states, graph, rows):
         x_sample = x[:, ::max(1, x.shape[1] // 64)]
         shared = latent_powers(graph.walk, x_sample, order)[rows]
         responses, projections, hidden = [], [], []
-        for model, state in zip(models, states):
+        for state in states:
             theta = state["theta"][modality].to(x.device)
             weight = state[f"project.{modality}.weight"].to(x.device)
             bank = latent_powers(graph.walk, F.linear(x, weight), order)[rows]
@@ -114,19 +114,19 @@ def response_statistics(states, graph, rows):
 
 
 @torch.no_grad()
-def inspect_members(model_class, mode, states, inputs, cfg, classes):
+def inspect_members(model_class, mode, states, inputs, cfg, classes, diagnostic=True):
     widths = [v.shape[1] for v in inputs[0]]
     values = []
     for member, state in enumerate(states):
         model = model_class(widths, cfg["hidden"], classes, cfg["hops"], cfg["dropout"], member, mode)
         model.to(inputs[1].device).eval()
         model.load_state_dict(state)
-        values.append(model(*inputs, diagnostic=True))
+        values.append(model(*inputs, diagnostic=diagnostic))
     return torch.stack(values)
 
 
-def path_subgroups(states, inputs, cfg, classes, control, arm, y, train, val, test):
-    ratios = inspect_members(CrossPaths, "difference", states, inputs, cfg, classes).mean(0)
+def path_subgroups(states, inputs, cfg, classes, control, arm, y, train, val, test, mode):
+    ratios = inspect_members(CrossPaths, mode, states, inputs, cfg, classes).mean(0)
     group, boundaries = quantile_groups(ratios.mean(1), train)
     out = dict(boundaries=boundaries)
     for name, rows, selected in (("val", val, slice(None, len(val))), ("test", test, slice(len(val), None))):
