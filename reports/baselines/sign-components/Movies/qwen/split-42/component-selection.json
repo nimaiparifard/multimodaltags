@@ -1,0 +1,190 @@
+{
+  "anchor": {
+    "hidden": 160,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "hops": 4
+  },
+  "arms": {
+    "fixed": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.5,
+      "balance": 0.25,
+      "k": 32
+    },
+    "adaptive": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.3,
+      "balance": 0.25,
+      "trust": 0.08,
+      "stability": 0.6,
+      "hub": 0.25
+    },
+    "rival": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.3,
+      "balance": 0.5,
+      "per_class": 2,
+      "rivals": 3,
+      "margin": 0.45
+    },
+    "original_local": {
+      "width": 96,
+      "drop": 0.1,
+      "lr": 0.001,
+      "alpha": 0.25
+    },
+    "original_clean": {
+      "width": 64,
+      "mask": 0.3,
+      "strength": 0.3,
+      "lr": 0.003
+    },
+    "repair_both": {
+      "width": 64,
+      "lr": 0.001,
+      "drop": 0.2,
+      "strength": 0.35,
+      "cap": 1.0,
+      "identity": 0.25,
+      "mask": 0.3,
+      "reconstruction": 0.4,
+      "hops": 2
+    },
+    "repair_messages": {
+      "width": 64,
+      "lr": 0.001,
+      "drop": 0.2,
+      "strength": 0.35,
+      "cap": 1.0,
+      "identity": 0.25,
+      "mask": 0.3,
+      "reconstruction": 0.4,
+      "hops": 2
+    },
+    "repair_reconstruct": {
+      "width": 64,
+      "lr": 0.001,
+      "drop": 0.2,
+      "strength": 0.35,
+      "cap": 1.0,
+      "identity": 0.25,
+      "mask": 0.3,
+      "reconstruction": 0.4,
+      "hops": 2
+    },
+    "repair_task": {
+      "width": 32,
+      "lr": 0.003,
+      "drop": 0.2,
+      "strength": 0.65,
+      "cap": 0.4,
+      "identity": 0.05,
+      "mask": 0.3,
+      "reconstruction": 1.0,
+      "hops": 2
+    },
+    "repair_private": {
+      "width": 32,
+      "lr": 0.003,
+      "drop": 0.2,
+      "strength": 0.65,
+      "cap": 0.4,
+      "identity": 0.05,
+      "mask": 0.3,
+      "reconstruction": 1.0,
+      "hops": 2
+    },
+    "local_residual": {
+      "width": 128,
+      "rank": 32,
+      "lr": 0.001,
+      "drop": 0.2,
+      "cap": 2.0,
+      "modality_drop": 0.4,
+      "aux": 0.0
+    },
+    "local_interaction": {
+      "width": 32,
+      "rank": 32,
+      "lr": 0.0005,
+      "drop": 0.2,
+      "cap": 1.0,
+      "modality_drop": 0.4,
+      "aux": 0.1
+    },
+    "residual": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.5,
+      "balance": 0.25,
+      "k": 32
+    }
+  },
+  "blends": {
+    "independent_local_retrieval": {
+      "weights": {
+        "original_local": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.5322122871875763
+    },
+    "independent_clean_retrieval": {
+      "weights": {
+        "original_clean": 0.15,
+        "rival": 0.7
+      },
+      "validation": 0.52455073595047
+    },
+    "independent_all": {
+      "weights": {
+        "original_local": 0.15,
+        "original_clean": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.5281126499176025
+    },
+    "original_local_retrieval": {
+      "weights": {
+        "original_local": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.5322122871875763
+    },
+    "original_clean_retrieval": {
+      "weights": {
+        "original_clean": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.5167649686336517
+    },
+    "original_all": {
+      "weights": {
+        "original_local": 0.15,
+        "original_clean": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.5281126499176025
+    }
+  },
+  "validation": {
+    "baseline": 0.5083281993865967,
+    "fixed": 0.537070244550705,
+    "adaptive": 0.5248903632164001,
+    "rival": 0.5270462334156036,
+    "original_local": 0.5134952962398529,
+    "original_clean": 0.497032031416893,
+    "repair_both": 0.5051605850458145,
+    "repair_messages": 0.505620151758194,
+    "independent_local_retrieval": 0.5322122871875763,
+    "independent_clean_retrieval": 0.52455073595047,
+    "independent_all": 0.5281126499176025,
+    "original_local_retrieval": 0.5322122871875763,
+    "original_clean_retrieval": 0.5167649686336517,
+    "original_all": 0.5281126499176025
+  }
+}

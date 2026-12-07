@@ -1,0 +1,59 @@
+{
+  "anchor": {
+    "hidden": 160,
+    "dropout": 0.4,
+    "lr": 0.002,
+    "weight_decay": 0.01,
+    "hops": 4
+  },
+  "arms": {
+    "fixed": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.5,
+      "balance": 0.25,
+      "k": 4
+    },
+    "rival": {
+      "temperature": 0.4,
+      "text": 0.5,
+      "alpha": 0.75,
+      "balance": 0.5,
+      "per_class": 4,
+      "rivals": 3,
+      "margin": 0.2
+    },
+    "repair_both": {
+      "width": 96,
+      "lr": 0.001,
+      "drop": 0.35,
+      "strength": 0.35,
+      "cap": 2.0,
+      "identity": 0.05,
+      "mask": 0.15,
+      "reconstruction": 0.4,
+      "hops": 4
+    },
+    "original_local": {
+      "width": 32,
+      "drop": 0.1,
+      "lr": 0.001,
+      "alpha": 0.25
+    },
+    "original_clean": {
+      "width": 64,
+      "mask": 0.3,
+      "strength": 0.3,
+      "lr": 0.001
+    }
+  },
+  "blends": {
+    "independent_clean_retrieval": {
+      "weights": {
+        "repair_both": 0.5,
+        "rival": 0.3
+      },
+      "validation": 0.5735029578208923
+    }
+  }
+}

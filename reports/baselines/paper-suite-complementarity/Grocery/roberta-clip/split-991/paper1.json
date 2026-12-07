@@ -1,0 +1,231 @@
+{
+  "split_hashes": [
+    "25a3953253f21c7f603d",
+    "612dd5c359935c08749a",
+    "1e17740b214c728054e5"
+  ],
+  "config": {
+    "anchor": {
+      "hidden": 160,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "hops": 4
+    },
+    "arms": {
+      "fixed": {
+        "temperature": 0.05,
+        "text": 0.5,
+        "alpha": 0.5,
+        "balance": 0.25,
+        "k": 32
+      },
+      "adaptive": {
+        "temperature": 0.05,
+        "text": 0.5,
+        "alpha": 0.5,
+        "balance": 0.25,
+        "trust": 0.18,
+        "stability": 0.8,
+        "hub": 0.25
+      },
+      "rival": {
+        "temperature": 0.4,
+        "text": 0.5,
+        "alpha": 0.75,
+        "balance": 0.5,
+        "per_class": 8,
+        "rivals": 2,
+        "margin": 0.45
+      },
+      "original_local": {
+        "width": 96,
+        "drop": 0.3,
+        "lr": 0.003,
+        "alpha": 0.25
+      },
+      "original_clean": {
+        "width": 32,
+        "mask": 0.3,
+        "strength": 0.15,
+        "lr": 0.003
+      },
+      "repair_both": {
+        "width": 128,
+        "lr": 0.003,
+        "drop": 0.2,
+        "strength": 0.15,
+        "cap": 2.0,
+        "identity": 0.05,
+        "mask": 0.3,
+        "reconstruction": 0.4,
+        "hops": 2
+      },
+      "repair_messages": {
+        "width": 128,
+        "lr": 0.003,
+        "drop": 0.2,
+        "strength": 0.15,
+        "cap": 2.0,
+        "identity": 0.05,
+        "mask": 0.3,
+        "reconstruction": 0.4,
+        "hops": 2
+      }
+    },
+    "blends": {
+      "independent_local_retrieval": {
+        "weights": {
+          "original_local": 0.3,
+          "adaptive": 0.7
+        },
+        "validation": 0.7395820319652557
+      },
+      "independent_clean_retrieval": {
+        "weights": {
+          "repair_both": 0.3,
+          "adaptive": 0.7
+        },
+        "validation": 0.7321704030036926
+      },
+      "independent_all": {
+        "weights": {
+          "original_local": 0.15,
+          "repair_both": 0.15,
+          "adaptive": 0.7
+        },
+        "validation": 0.7376250922679901
+      },
+      "original_local_retrieval": {
+        "weights": {
+          "original_local": 0.3,
+          "fixed": 0.7
+        },
+        "validation": 0.7306172847747803
+      },
+      "original_clean_retrieval": {
+        "weights": {
+          "original_clean": 0.3,
+          "fixed": 0.7
+        },
+        "validation": 0.7266553640365601
+      },
+      "original_all": {
+        "weights": {
+          "original_local": 0.15,
+          "original_clean": 0.15,
+          "fixed": 0.7
+        },
+        "validation": 0.726447582244873
+      }
+    },
+    "validation": {
+      "baseline": 0.7142377495765686,
+      "fixed": 0.7281984090805054,
+      "adaptive": 0.7339150011539459,
+      "rival": 0.7268033623695374,
+      "original_local": 0.7189252078533173,
+      "original_clean": 0.6982166767120361,
+      "repair_both": 0.7232985198497772,
+      "repair_messages": 0.7240451276302338,
+      "independent_local_retrieval": 0.7395820319652557,
+      "independent_clean_retrieval": 0.7321704030036926,
+      "independent_all": 0.7376250922679901,
+      "original_local_retrieval": 0.7306172847747803,
+      "original_clean_retrieval": 0.7266553640365601,
+      "original_all": 0.726447582244873
+    }
+  },
+  "outcomes": {
+    "42": {
+      "anchor": {
+        "accuracy": 0.7988876104354858,
+        "macro_f1": 0.7189209461212158
+      },
+      "fixed": {
+        "accuracy": 0.8182084560394287,
+        "macro_f1": 0.7408259510993958
+      },
+      "matched_without_clean": {
+        "accuracy": 0.8152810335159302,
+        "macro_f1": 0.7342694997787476
+      },
+      "proposed": {
+        "accuracy": 0.8164519667625427,
+        "macro_f1": 0.7397739887237549
+      }
+    },
+    "43": {
+      "anchor": {
+        "accuracy": 0.7985948324203491,
+        "macro_f1": 0.7220128178596497
+      },
+      "fixed": {
+        "accuracy": 0.8141100406646729,
+        "macro_f1": 0.7353366017341614
+      },
+      "matched_without_clean": {
+        "accuracy": 0.8146955370903015,
+        "macro_f1": 0.7340272665023804
+      },
+      "proposed": {
+        "accuracy": 0.8141100406646729,
+        "macro_f1": 0.7356850504875183
+      }
+    },
+    "44": {
+      "anchor": {
+        "accuracy": 0.7974238991737366,
+        "macro_f1": 0.7225503921508789
+      },
+      "fixed": {
+        "accuracy": 0.8185011744499207,
+        "macro_f1": 0.7426902055740356
+      },
+      "matched_without_clean": {
+        "accuracy": 0.8138173222541809,
+        "macro_f1": 0.7388142347335815
+      },
+      "proposed": {
+        "accuracy": 0.8132318258285522,
+        "macro_f1": 0.7377051711082458
+      }
+    },
+    "45": {
+      "anchor": {
+        "accuracy": 0.7994730472564697,
+        "macro_f1": 0.7315012216567993
+      },
+      "fixed": {
+        "accuracy": 0.8185011744499207,
+        "macro_f1": 0.7456372380256653
+      },
+      "matched_without_clean": {
+        "accuracy": 0.8167447447776794,
+        "macro_f1": 0.7446437478065491
+      },
+      "proposed": {
+        "accuracy": 0.8182084560394287,
+        "macro_f1": 0.7463390231132507
+      }
+    },
+    "46": {
+      "anchor": {
+        "accuracy": 0.7988876104354858,
+        "macro_f1": 0.7282478213310242
+      },
+      "fixed": {
+        "accuracy": 0.8167447447776794,
+        "macro_f1": 0.7384871244430542
+      },
+      "matched_without_clean": {
+        "accuracy": 0.8161592483520508,
+        "macro_f1": 0.7419554591178894
+      },
+      "proposed": {
+        "accuracy": 0.8158665299415588,
+        "macro_f1": 0.7428686618804932
+      }
+    }
+  }
+}

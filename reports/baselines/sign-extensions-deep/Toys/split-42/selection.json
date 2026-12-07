@@ -1,0 +1,292 @@
+{
+  "anchor": {
+    "hidden": 96,
+    "dropout": 0.4,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "hops": 2
+  },
+  "arms": {
+    "fixed": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.5,
+      "balance": 0.25,
+      "k": 4
+    },
+    "adaptive": {
+      "temperature": 0.1,
+      "text": 0.2,
+      "alpha": 0.3,
+      "balance": 0.25,
+      "trust": 0.32,
+      "stability": 0.4,
+      "hub": 0.0
+    },
+    "residual": {
+      "temperature": 0.05,
+      "text": 0.5,
+      "alpha": 0.5,
+      "balance": 0.25,
+      "k": 32
+    },
+    "rival": {
+      "temperature": 0.05,
+      "text": 0.8,
+      "alpha": 0.25,
+      "balance": 0.25,
+      "per_class": 4,
+      "rivals": 2,
+      "margin": 0.45
+    },
+    "local_residual": {
+      "width": 96,
+      "rank": 16,
+      "lr": 0.003,
+      "drop": 0.2,
+      "cap": 2.0,
+      "modality_drop": 0.1,
+      "aux": 0.0
+    },
+    "local_interaction": {
+      "width": 64,
+      "rank": 32,
+      "lr": 0.0005,
+      "drop": 0.2,
+      "cap": 0.4,
+      "modality_drop": 0.4,
+      "aux": 0.1
+    },
+    "local_no_aux": {
+      "width": 32,
+      "rank": 32,
+      "lr": 0.003,
+      "drop": 0.05,
+      "cap": 0.4,
+      "modality_drop": 0.1,
+      "aux": 0.0
+    },
+    "local_concat": {
+      "width": 96,
+      "rank": 32,
+      "lr": 0.003,
+      "drop": 0.4,
+      "cap": 2.0,
+      "modality_drop": 0.1,
+      "aux": 0.0
+    },
+    "joint_fixed": {
+      "width": 96,
+      "rank": 8,
+      "lr": 0.001,
+      "drop": 0.2,
+      "cap": 2.0,
+      "modality_drop": 0.4,
+      "aux": 0.25,
+      "k": 4,
+      "temperature": 0.07,
+      "text": 0.75,
+      "memory": 1.0
+    },
+    "joint_rank": {
+      "width": 32,
+      "rank": 16,
+      "lr": 0.0005,
+      "drop": 0.4,
+      "cap": 0.4,
+      "modality_drop": 0.4,
+      "aux": 0.5,
+      "k": 16,
+      "temperature": 0.15,
+      "text": 0.75,
+      "memory": 1.0
+    },
+    "repair_reconstruct": {
+      "width": 32,
+      "lr": 0.003,
+      "drop": 0.2,
+      "strength": 0.35,
+      "cap": 2.0,
+      "identity": 0.25,
+      "mask": 0.3,
+      "reconstruction": 0.1,
+      "hops": 2
+    },
+    "repair_task": {
+      "width": 64,
+      "lr": 0.0003,
+      "drop": 0.2,
+      "strength": 0.15,
+      "cap": 1.0,
+      "identity": 0.25,
+      "mask": 0.5,
+      "reconstruction": 1.0,
+      "hops": 2
+    },
+    "repair_both": {
+      "width": 32,
+      "lr": 0.001,
+      "drop": 0.35,
+      "strength": 0.15,
+      "cap": 2.0,
+      "identity": 0.05,
+      "mask": 0.3,
+      "reconstruction": 0.1,
+      "hops": 2
+    },
+    "repair_private": {
+      "width": 96,
+      "lr": 0.001,
+      "drop": 0.05,
+      "strength": 0.65,
+      "cap": 1.0,
+      "identity": 0.25,
+      "mask": 0.3,
+      "reconstruction": 1.0,
+      "hops": 2
+    },
+    "repair_messages": {
+      "width": 96,
+      "lr": 0.0003,
+      "drop": 0.05,
+      "strength": 0.65,
+      "cap": 2.0,
+      "identity": 1.0,
+      "mask": 0.15,
+      "reconstruction": 0.1,
+      "hops": 2
+    },
+    "repair_random": {
+      "width": 128,
+      "lr": 0.003,
+      "drop": 0.2,
+      "strength": 0.65,
+      "cap": 0.4,
+      "identity": 0.05,
+      "mask": 0.3,
+      "reconstruction": 1.0,
+      "hops": 2,
+      "k": 8,
+      "temperature": 0.3,
+      "memory_drop": 0.1
+    },
+    "repair_memory": {
+      "width": 96,
+      "lr": 0.003,
+      "drop": 0.35,
+      "strength": 0.65,
+      "cap": 0.4,
+      "identity": 1.0,
+      "mask": 0.3,
+      "reconstruction": 0.1,
+      "hops": 2,
+      "k": 4,
+      "temperature": 0.07,
+      "memory_drop": 0.3
+    },
+    "original_local": {
+      "width": 32,
+      "drop": 0.3,
+      "lr": 0.001,
+      "alpha": 0.25
+    },
+    "original_clean": {
+      "width": 64,
+      "mask": 0.3,
+      "strength": 0.3,
+      "lr": 0.001
+    },
+    "original_unimodal_clean": {
+      "width": 32,
+      "mask": 0.3,
+      "strength": 0.3,
+      "lr": 0.001
+    },
+    "recog_res_tuned": {
+      "hidden": 256,
+      "dropout": 0.5,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "hops": 3,
+      "topk": 5,
+      "layers": 1,
+      "refresh": 20
+    }
+  },
+  "blends": {
+    "independent_local_retrieval": {
+      "weights": {
+        "local_interaction": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.8182066679000854
+    },
+    "independent_clean_retrieval": {
+      "weights": {
+        "original_clean": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.8197552859783173
+    },
+    "independent_all": {
+      "weights": {
+        "original_local": 0.15,
+        "repair_both": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.8192856907844543
+    },
+    "original_local_retrieval": {
+      "weights": {
+        "original_local": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.8168974816799164
+    },
+    "original_clean_retrieval": {
+      "weights": {
+        "original_clean": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.8197552859783173
+    },
+    "original_all": {
+      "weights": {
+        "original_local": 0.15,
+        "original_clean": 0.15,
+        "fixed": 0.7
+      },
+      "validation": 0.8164776563644409
+    }
+  },
+  "validation": {
+    "baseline": 0.8085381090641022,
+    "fixed": 0.8176472783088684,
+    "adaptive": 0.8157259225845337,
+    "residual": 0.8105289936065674,
+    "rival": 0.812614381313324,
+    "local_residual": 0.8082199096679688,
+    "local_interaction": 0.81103515625,
+    "local_no_aux": 0.8066068887710571,
+    "local_concat": 0.8085381090641022,
+    "joint_fixed": 0.8088313937187195,
+    "joint_rank": 0.8110181093215942,
+    "repair_reconstruct": 0.8063580095767975,
+    "repair_task": 0.8061651587486267,
+    "repair_both": 0.8059637546539307,
+    "repair_private": 0.8072381615638733,
+    "repair_messages": 0.8061172664165497,
+    "repair_random": 0.8066282570362091,
+    "repair_memory": 0.8106425404548645,
+    "original_local": 0.8088824450969696,
+    "original_clean": 0.8098619878292084,
+    "original_unimodal_clean": 0.8084743618965149,
+    "recog_res_tuned": 0.7993806302547455,
+    "independent_local_retrieval": 0.8182066679000854,
+    "independent_clean_retrieval": 0.8197552859783173,
+    "independent_all": 0.8192856907844543,
+    "original_local_retrieval": 0.8168974816799164,
+    "original_clean_retrieval": 0.8197552859783173,
+    "original_all": 0.8164776563644409
+  }
+}

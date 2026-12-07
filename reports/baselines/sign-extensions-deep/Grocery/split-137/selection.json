@@ -1,0 +1,50 @@
+{
+  "anchor": {
+    "hidden": 128,
+    "dropout": 0.4,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "hops": 4
+  },
+  "arms": {
+    "fixed": {
+      "temperature": 0.2,
+      "text": 0.8,
+      "alpha": 0.75,
+      "balance": 0.5,
+      "k": 16
+    },
+    "repair_messages": {
+      "width": 64,
+      "lr": 0.003,
+      "drop": 0.35,
+      "strength": 0.65,
+      "cap": 0.4,
+      "identity": 0.05,
+      "mask": 0.3,
+      "reconstruction": 1.0,
+      "hops": 2
+    },
+    "original_local": {
+      "width": 32,
+      "drop": 0.1,
+      "lr": 0.001,
+      "alpha": 0.25
+    },
+    "original_clean": {
+      "width": 64,
+      "mask": 0.15,
+      "strength": 0.3,
+      "lr": 0.001
+    }
+  },
+  "blends": {
+    "independent_clean_retrieval": {
+      "weights": {
+        "repair_messages": 0.3,
+        "fixed": 0.7
+      },
+      "validation": 0.8178564012050629
+    }
+  }
+}
