@@ -1,0 +1,446 @@
+{
+  "identity": "5f59a16fac188d7a64a6",
+  "label": "Baseline Movies/roberta-clip split=313 seed=44 campa_tuned projected",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_roberta_base_512_mean.npy": "38cc09ef3192eac8a022303fd48a9954bea9c3064078846aa5d2db31e137eece",
+      "Movies_openai_clip-vit-large-patch14.npy": "c422191f1a7cdc85598f00b52e0f60a02f65d6a48548e9c42a8530b3e572dfeb",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 313,
+    "seed": 44,
+    "method": "campa_tuned",
+    "width": "projected",
+    "candidates": 12
+  },
+  "metrics": {
+    "seconds": 17.114923399989493,
+    "best_epochs": [
+      6
+    ],
+    "parameters": 7114264,
+    "optimizer_steps": 460,
+    "val": {
+      "accuracy": 0.48890221118927,
+      "macro_f1": 0.38564690947532654
+    },
+    "config": {
+      "hidden": 512,
+      "dropout": 0.3,
+      "lr": 0.0005,
+      "weight_decay": 1e-05,
+      "hops": 5,
+      "heads": 2,
+      "alpha": 0.65,
+      "beta": 0.15,
+      "batch_size": 1024
+    },
+    "test": {
+      "accuracy": 0.49025487899780273,
+      "macro_f1": 0.3977920413017273
+    },
+    "search": [
+      {
+        "config": {
+          "hidden": 128,
+          "dropout": 0.3,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "hops": 2,
+          "heads": 4,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 4.570318600046448,
+          "best_epochs": [
+            12
+          ],
+          "parameters": 499864,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.4835033118724823,
+            "macro_f1": 0.325775682926178
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 512,
+          "dropout": 0.3,
+          "lr": 0.0005,
+          "weight_decay": 1e-05,
+          "hops": 5,
+          "heads": 2,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 9.465178600046784,
+          "best_epochs": [
+            7
+          ],
+          "parameters": 7114264,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.4985002875328064,
+            "macro_f1": 0.39734381437301636
+          }
+        },
+        "refine": [
+          {
+            "seconds": 15.99829429993406,
+            "best_epochs": [
+              3
+            ],
+            "parameters": 7114264,
+            "optimizer_steps": 430,
+            "val": {
+              "accuracy": 0.4757048487663269,
+              "macro_f1": 0.31610092520713806
+            }
+          },
+          {
+            "seconds": 17.11658770008944,
+            "best_epochs": [
+              6
+            ],
+            "parameters": 7114264,
+            "optimizer_steps": 460,
+            "val": {
+              "accuracy": 0.5050989985466003,
+              "macro_f1": 0.3945382237434387
+            }
+          }
+        ],
+        "validation_macro_f1": 0.3553195744752884
+      },
+      {
+        "config": {
+          "hidden": 256,
+          "dropout": 0.4,
+          "lr": 0.0005,
+          "weight_decay": 0.0001,
+          "hops": 2,
+          "heads": 4,
+          "alpha": 0.65,
+          "beta": 0.25,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 4.255512100062333,
+          "best_epochs": [
+            3
+          ],
+          "parameters": 1851672,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.4445110857486725,
+            "macro_f1": 0.20482484996318817
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 128,
+          "dropout": 0.4,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "hops": 5,
+          "heads": 2,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 4.784011599957012,
+          "best_epochs": [
+            11
+          ],
+          "parameters": 500632,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.48710256814956665,
+            "macro_f1": 0.35450321435928345
+          }
+        },
+        "refine": [
+          {
+            "seconds": 9.122764100087807,
+            "best_epochs": [
+              9
+            ],
+            "parameters": 500632,
+            "optimizer_steps": 980,
+            "val": {
+              "accuracy": 0.4835033118724823,
+              "macro_f1": 0.3513396084308624
+            }
+          },
+          {
+            "seconds": 10.049842799897306,
+            "best_epochs": [
+              14
+            ],
+            "parameters": 500632,
+            "optimizer_steps": 1080,
+            "val": {
+              "accuracy": 0.4943011403083801,
+              "macro_f1": 0.3538660407066345
+            }
+          }
+        ],
+        "validation_macro_f1": 0.3526028245687485
+      },
+      {
+        "config": {
+          "hidden": 512,
+          "dropout": 0.5,
+          "lr": 0.0005,
+          "weight_decay": 0.0001,
+          "hops": 5,
+          "heads": 2,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 9.71737630001735,
+          "best_epochs": [
+            2
+          ],
+          "parameters": 7114264,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.45710858702659607,
+            "macro_f1": 0.27534204721450806
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 128,
+          "dropout": 0.5,
+          "lr": 0.0005,
+          "weight_decay": 0.0001,
+          "hops": 3,
+          "heads": 2,
+          "alpha": 0.65,
+          "beta": 0.25,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 2.2846575001021847,
+          "best_epochs": [
+            21
+          ],
+          "parameters": 500120,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.47390520572662354,
+            "macro_f1": 0.25684255361557007
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 256,
+          "dropout": 0.5,
+          "lr": 0.001,
+          "weight_decay": 1e-05,
+          "hops": 5,
+          "heads": 8,
+          "alpha": 0.5,
+          "beta": 0.15,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 4.981190399965271,
+          "best_epochs": [
+            8
+          ],
+          "parameters": 1853208,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.47390520572662354,
+            "macro_f1": 0.34804636240005493
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 512,
+          "dropout": 0.3,
+          "lr": 0.002,
+          "weight_decay": 0.0001,
+          "hops": 4,
+          "heads": 2,
+          "alpha": 0.5,
+          "beta": 0.15,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 8.868062800029293,
+          "best_epochs": [
+            2
+          ],
+          "parameters": 7113240,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.42591482400894165,
+            "macro_f1": 0.2460939884185791
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 256,
+          "dropout": 0.3,
+          "lr": 0.002,
+          "weight_decay": 1e-05,
+          "hops": 4,
+          "heads": 8,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 4.672219099942595,
+          "best_epochs": [
+            1
+          ],
+          "parameters": 1852696,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.4265146851539612,
+            "macro_f1": 0.17307060956954956
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 256,
+          "dropout": 0.4,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "hops": 3,
+          "heads": 4,
+          "alpha": 0.5,
+          "beta": 0.15,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 3.418272800045088,
+          "best_epochs": [
+            9
+          ],
+          "parameters": 1852184,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.4859028160572052,
+            "macro_f1": 0.3898128867149353
+          }
+        },
+        "refine": [
+          {
+            "seconds": 5.919916999991983,
+            "best_epochs": [
+              4
+            ],
+            "parameters": 1852184,
+            "optimizer_steps": 440,
+            "val": {
+              "accuracy": 0.4631073772907257,
+              "macro_f1": 0.2691268026828766
+            }
+          },
+          {
+            "seconds": 6.57992639997974,
+            "best_epochs": [
+              9
+            ],
+            "parameters": 1852184,
+            "optimizer_steps": 490,
+            "val": {
+              "accuracy": 0.4859028160572052,
+              "macro_f1": 0.36308369040489197
+            }
+          }
+        ],
+        "validation_macro_f1": 0.3161052465438843
+      },
+      {
+        "config": {
+          "hidden": 512,
+          "dropout": 0.3,
+          "lr": 0.002,
+          "weight_decay": 0.0001,
+          "hops": 4,
+          "heads": 8,
+          "alpha": 0.5,
+          "beta": 0.15,
+          "batch_size": 512
+        },
+        "screen": {
+          "seconds": 9.370117200072855,
+          "best_epochs": [
+            1
+          ],
+          "parameters": 7113240,
+          "optimizer_steps": 500,
+          "val": {
+            "accuracy": 0.4427114725112915,
+            "macro_f1": 0.2304588258266449
+          }
+        }
+      },
+      {
+        "config": {
+          "hidden": 256,
+          "dropout": 0.5,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "hops": 2,
+          "heads": 4,
+          "alpha": 0.65,
+          "beta": 0.15,
+          "batch_size": 1024
+        },
+        "screen": {
+          "seconds": 3.0710862999549136,
+          "best_epochs": [
+            4
+          ],
+          "parameters": 1851672,
+          "optimizer_steps": 250,
+          "val": {
+            "accuracy": 0.45650869607925415,
+            "macro_f1": 0.22644436359405518
+          }
+        }
+      }
+    ],
+    "implementation": "paper-based reimplementation"
+  },
+  "artifacts": {
+    "predictions/5f59a16fac188d7a64a6.pt": "8ab37b36664c4dbfdf58d379940ad6c4bc31867b494674ad6d48eecbca08e023"
+  }
+}

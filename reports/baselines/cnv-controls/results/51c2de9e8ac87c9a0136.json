@@ -1,0 +1,174 @@
+{
+  "identity": "51c2de9e8ac87c9a0136",
+  "label": "A08 Movies/qwen split=2027 seed=43 sign_early",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_Qwen2_VL_7B_Instruct_512_mean.npy": "56e32cef05a2ef330b667707da1758de80fd7e25ff62ae91e59ea2d5c38a24d9",
+      "Movies_Qwen2-VL-7B-Instruct_visual.npy": "aef344b8f6b4d0ae7c8b655b467899012098be72b2631081a71f4b95c32f9b3e",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 2027,
+    "seed": 43,
+    "method": "sign_early",
+    "recipe_sha256": null
+  },
+  "metrics": {
+    "anchor_config": {
+      "hidden": 96,
+      "dropout": 0.25,
+      "weight_decay": 0.01,
+      "lr": 0.001,
+      "hops": 2
+    },
+    "refinements": {
+      "L": [
+        "local_interaction",
+        {
+          "width": 64,
+          "rank": 16,
+          "lr": 0.001,
+          "drop": 0.2,
+          "cap": 1.0,
+          "modality_drop": 0.25,
+          "aux": 0.25
+        }
+      ],
+      "C": [
+        "repair_messages",
+        {
+          "width": 64,
+          "lr": 0.001,
+          "drop": 0.2,
+          "strength": 0.35,
+          "cap": 1.0,
+          "identity": 0.25,
+          "mask": 0.3,
+          "reconstruction": 0.4,
+          "hops": 2
+        }
+      ],
+      "R": [
+        "fixed",
+        {
+          "temperature": 0.05,
+          "text": 0.5,
+          "alpha": 0.3,
+          "balance": 0.25,
+          "k": 8
+        }
+      ]
+    },
+    "weights": {
+      "L": 0.25,
+      "C": 0.25,
+      "R": 0.25
+    },
+    "test": {
+      "A": {
+        "accuracy": 0.569415271282196,
+        "macro_f1": 0.4974825978279114
+      },
+      "L": {
+        "accuracy": 0.5703148245811462,
+        "macro_f1": 0.5119493007659912
+      },
+      "C": {
+        "accuracy": 0.5727136135101318,
+        "macro_f1": 0.5111972689628601
+      },
+      "R": {
+        "accuracy": 0.582308828830719,
+        "macro_f1": 0.5105072259902954
+      },
+      "LC": {
+        "accuracy": 0.578410804271698,
+        "macro_f1": 0.5103064179420471
+      },
+      "LR": {
+        "accuracy": 0.5796101689338684,
+        "macro_f1": 0.5074129700660706
+      },
+      "CR": {
+        "accuracy": 0.5751124620437622,
+        "macro_f1": 0.5043473839759827
+      },
+      "LCR": {
+        "accuracy": 0.5814092755317688,
+        "macro_f1": 0.5138832330703735
+      },
+      "L_fused": {
+        "accuracy": 0.5730134844779968,
+        "macro_f1": 0.5031733512878418
+      },
+      "C_fused": {
+        "accuracy": 0.5748125910758972,
+        "macro_f1": 0.5037925243377686
+      },
+      "R_fused": {
+        "accuracy": 0.5721139311790466,
+        "macro_f1": 0.5018187761306763
+      }
+    },
+    "gains_over_anchor": {
+      "L": {
+        "accuracy": 0.0008995532989501953,
+        "macro_f1": 0.014466702938079834
+      },
+      "C": {
+        "accuracy": 0.003298342227935791,
+        "macro_f1": 0.01371467113494873
+      },
+      "R": {
+        "accuracy": 0.01289355754852295,
+        "macro_f1": 0.013024628162384033
+      },
+      "LC": {
+        "accuracy": 0.008995532989501953,
+        "macro_f1": 0.012823820114135742
+      },
+      "LR": {
+        "accuracy": 0.010194897651672363,
+        "macro_f1": 0.00993037223815918
+      },
+      "CR": {
+        "accuracy": 0.005697190761566162,
+        "macro_f1": 0.006864786148071289
+      },
+      "LCR": {
+        "accuracy": 0.011994004249572754,
+        "macro_f1": 0.016400635242462158
+      },
+      "L_fused": {
+        "accuracy": 0.0035982131958007812,
+        "macro_f1": 0.00569075345993042
+      },
+      "C_fused": {
+        "accuracy": 0.005397319793701172,
+        "macro_f1": 0.006309926509857178
+      },
+      "R_fused": {
+        "accuracy": 0.002698659896850586,
+        "macro_f1": 0.004336178302764893
+      }
+    }
+  },
+  "artifacts": {
+    "predictions/51c2de9e8ac87c9a0136.pt": "65b207ee4187e930fba6b1378a9570e3f268849b1d91756d72fe15b8b69e7ce5"
+  }
+}

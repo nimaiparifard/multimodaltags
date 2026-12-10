@@ -1,0 +1,176 @@
+{
+  "identity": "fcaa382afa5a8020661f",
+  "label": "E17 Movies/qwen split=719 seed=46 train=0.2",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_Qwen2_VL_7B_Instruct_512_mean.npy": "56e32cef05a2ef330b667707da1758de80fd7e25ff62ae91e59ea2d5c38a24d9",
+      "Movies_Qwen2-VL-7B-Instruct_visual.npy": "aef344b8f6b4d0ae7c8b655b467899012098be72b2631081a71f4b95c32f9b3e",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 719,
+    "seed": 46,
+    "fraction": 0.2
+  },
+  "metrics": {
+    "anchor_config": {
+      "hidden": 160,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "hops": 4
+    },
+    "refinements": {
+      "L": [
+        "local_interaction",
+        {
+          "width": 64,
+          "rank": 16,
+          "lr": 0.001,
+          "drop": 0.2,
+          "cap": 1.0,
+          "modality_drop": 0.25,
+          "aux": 0.25
+        }
+      ],
+      "C": [
+        "repair_messages",
+        {
+          "width": 64,
+          "lr": 0.001,
+          "drop": 0.2,
+          "strength": 0.35,
+          "cap": 1.0,
+          "identity": 0.25,
+          "mask": 0.3,
+          "reconstruction": 0.4,
+          "hops": 2
+        }
+      ],
+      "R": [
+        "fixed",
+        {
+          "temperature": 0.05,
+          "text": 0.5,
+          "alpha": 0.3,
+          "balance": 0.25,
+          "k": 8
+        }
+      ]
+    },
+    "weights": {
+      "L": 0.25,
+      "C": 0.25,
+      "R": 0.25
+    },
+    "test": {
+      "A": {
+        "accuracy": 0.5004497766494751,
+        "macro_f1": 0.3756011128425598
+      },
+      "L": {
+        "accuracy": 0.4977511167526245,
+        "macro_f1": 0.36917635798454285
+      },
+      "C": {
+        "accuracy": 0.5010494589805603,
+        "macro_f1": 0.3832860589027405
+      },
+      "R": {
+        "accuracy": 0.5073463320732117,
+        "macro_f1": 0.36945921182632446
+      },
+      "LC": {
+        "accuracy": 0.5004497766494751,
+        "macro_f1": 0.3748372793197632
+      },
+      "LR": {
+        "accuracy": 0.5028485655784607,
+        "macro_f1": 0.37836378812789917
+      },
+      "CR": {
+        "accuracy": 0.5001499056816101,
+        "macro_f1": 0.37604743242263794
+      },
+      "LCR": {
+        "accuracy": 0.5004497766494751,
+        "macro_f1": 0.37482720613479614
+      },
+      "L_fused": {
+        "accuracy": 0.4998500645160675,
+        "macro_f1": 0.37372976541519165
+      },
+      "C_fused": {
+        "accuracy": 0.5007496476173401,
+        "macro_f1": 0.37578198313713074
+      },
+      "R_fused": {
+        "accuracy": 0.5004497766494751,
+        "macro_f1": 0.37629276514053345
+      }
+    },
+    "gains_over_anchor": {
+      "L": {
+        "accuracy": -0.002698659896850586,
+        "macro_f1": -0.006424754858016968
+      },
+      "C": {
+        "accuracy": 0.0005996823310852051,
+        "macro_f1": 0.007684946060180664
+      },
+      "R": {
+        "accuracy": 0.006896555423736572,
+        "macro_f1": -0.0061419010162353516
+      },
+      "LC": {
+        "accuracy": 0.0,
+        "macro_f1": -0.0007638335227966309
+      },
+      "LR": {
+        "accuracy": 0.0023987889289855957,
+        "macro_f1": 0.0027626752853393555
+      },
+      "CR": {
+        "accuracy": -0.00029987096786499023,
+        "macro_f1": 0.000446319580078125
+      },
+      "LCR": {
+        "accuracy": 0.0,
+        "macro_f1": -0.0007739067077636719
+      },
+      "L_fused": {
+        "accuracy": -0.0005997121334075928,
+        "macro_f1": -0.001871347427368164
+      },
+      "C_fused": {
+        "accuracy": 0.00029987096786499023,
+        "macro_f1": 0.00018087029457092285
+      },
+      "R_fused": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0006916522979736328
+      }
+    },
+    "training_fraction": 0.2,
+    "label_count": 2001,
+    "full_train_count": 10003
+  },
+  "artifacts": {
+    "predictions/fcaa382afa5a8020661f.pt": "14c15619ab2bfded4d79a3b46988076c308f686ac281aa96d7f6d2b375f4c476"
+  }
+}

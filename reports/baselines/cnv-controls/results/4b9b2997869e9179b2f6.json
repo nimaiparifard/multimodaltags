@@ -1,0 +1,134 @@
+{
+  "identity": "4b9b2997869e9179b2f6",
+  "label": "C16 Movies/roberta-clip split=42 seed=42",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_roberta_base_512_mean.npy": "38cc09ef3192eac8a022303fd48a9954bea9c3064078846aa5d2db31e137eece",
+      "Movies_openai_clip-vit-large-patch14.npy": "c422191f1a7cdc85598f00b52e0f60a02f65d6a48548e9c42a8530b3e572dfeb",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 42,
+    "replay_sources": {
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\protocol.json": "24369ceeee9edc3c81ce957840cb9fe8c7682dad128fb59302cd83a2346b44d2",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\selection.json": "ffbab11b5be17c3adedb666d269b36769510c4b763b697d3338df9889528fd46",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\split-42\\split.json": "00a3429301015269a0580e84e8aae6e4034deac8d6898de3e2d98aff533427f1",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\split-42\\results.json": "e0165a8491c2581c0c5a44e91c941aea0f08fa7a476dbce669816a0a18422968"
+    },
+    "hypotheses_sha256": "798379a2d019d0b29d5d62a1f20dbed197602938e7b454796b09590fcaec59d5",
+    "seed": 42
+  },
+  "metrics": {
+    "cleaner_config": {
+      "width": 32,
+      "mask": 0.3,
+      "strength": 0.3,
+      "lr": 0.003
+    },
+    "noise": {
+      "affected_nodes": 1000,
+      "embedding_distance": {
+        "0": {
+          "corrupted_mse": 0.25088128447532654,
+          "cleaned_mse": 0.28197792172431946
+        }
+      },
+      "test": {
+        "corrupted": {
+          "accuracy": 0.5508245825767517,
+          "macro_f1": 0.48116254806518555
+        },
+        "repaired": {
+          "accuracy": 0.5535232424736023,
+          "macro_f1": 0.48293542861938477
+        }
+      },
+      "affected_test": {
+        "corrupted": {
+          "accuracy": 0.5389999747276306,
+          "macro_f1": 0.45645254850387573
+        },
+        "repaired": {
+          "accuracy": 0.5400000214576721,
+          "macro_f1": 0.45652928948402405
+        }
+      }
+    },
+    "permute": {
+      "affected_nodes": 1000,
+      "embedding_distance": {
+        "0": {
+          "corrupted_mse": 1.9214376211166382,
+          "cleaned_mse": 1.9664503335952759
+        }
+      },
+      "test": {
+        "corrupted": {
+          "accuracy": 0.5319340229034424,
+          "macro_f1": 0.46177491545677185
+        },
+        "repaired": {
+          "accuracy": 0.534932553768158,
+          "macro_f1": 0.46347251534461975
+        }
+      },
+      "affected_test": {
+        "corrupted": {
+          "accuracy": 0.4779999852180481,
+          "macro_f1": 0.3951869010925293
+        },
+        "repaired": {
+          "accuracy": 0.48399999737739563,
+          "macro_f1": 0.40153685212135315
+        }
+      }
+    },
+    "swap": {
+      "affected_nodes": 1000,
+      "embedding_distance": {
+        "0": {
+          "corrupted_mse": 1.9947869777679443,
+          "cleaned_mse": 2.28422212600708
+        }
+      },
+      "test": {
+        "corrupted": {
+          "accuracy": 0.525937020778656,
+          "macro_f1": 0.44523516297340393
+        },
+        "repaired": {
+          "accuracy": 0.5277361273765564,
+          "macro_f1": 0.44373831152915955
+        }
+      },
+      "affected_test": {
+        "corrupted": {
+          "accuracy": 0.4569999873638153,
+          "macro_f1": 0.3181963562965393
+        },
+        "repaired": {
+          "accuracy": 0.460999995470047,
+          "macro_f1": 0.31923574209213257
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "predictions/4b9b2997869e9179b2f6.pt": "fd061120ebb93a86456246eb5728bcd4d91128062bd7b1c8d5371a0bd524f8e0"
+  }
+}

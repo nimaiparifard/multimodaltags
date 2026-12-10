@@ -1,0 +1,281 @@
+{
+  "identity": "be875fc288b5021a7f8e",
+  "label": "R22 Movies/roberta-clip split=42 seed=46",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_roberta_base_512_mean.npy": "38cc09ef3192eac8a022303fd48a9954bea9c3064078846aa5d2db31e137eece",
+      "Movies_openai_clip-vit-large-patch14.npy": "c422191f1a7cdc85598f00b52e0f60a02f65d6a48548e9c42a8530b3e572dfeb",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 42,
+    "replay_sources": {
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\protocol.json": "24369ceeee9edc3c81ce957840cb9fe8c7682dad128fb59302cd83a2346b44d2",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\selection.json": "ffbab11b5be17c3adedb666d269b36769510c4b763b697d3338df9889528fd46",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\split-42\\split.json": "00a3429301015269a0580e84e8aae6e4034deac8d6898de3e2d98aff533427f1",
+      "reports\\baselines\\paper-suite-complementarity\\Movies\\roberta-clip\\split-42\\results.json": "e0165a8491c2581c0c5a44e91c941aea0f08fa7a476dbce669816a0a18422968"
+    },
+    "hypotheses_sha256": "798379a2d019d0b29d5d62a1f20dbed197602938e7b454796b09590fcaec59d5",
+    "seed": 46
+  },
+  "metrics": {
+    "matched": {
+      "text": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.04685157537460327,
+        "gain_correlation": -0.0013295910321176052,
+        "any_overlap": {
+          "n": 717,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6569037437438965,
+              "macro_f1": 0.5999782085418701,
+              "present_class_macro_f1": 0.599978183209896,
+              "macro_recall": 0.6169907286763191
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6582984924316406,
+              "macro_f1": 0.6042009592056274,
+              "present_class_macro_f1": 0.6042009577155113,
+              "macro_recall": 0.6259113281965256
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2618,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5244461297988892,
+              "macro_f1": 0.4463788568973541,
+              "present_class_macro_f1": 0.446378842741251,
+              "macro_recall": 0.4212628550827503
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.5328494906425476,
+              "macro_f1": 0.4586942791938782,
+              "present_class_macro_f1": 0.45869429409503937,
+              "macro_recall": 0.43725788295269014
+            }
+          }
+        }
+      },
+      "image": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.09868815541267395,
+        "gain_correlation": -0.02054157666862011,
+        "any_overlap": {
+          "n": 1266,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6271721720695496,
+              "macro_f1": 0.5751574635505676,
+              "present_class_macro_f1": 0.5751574382185936,
+              "macro_recall": 0.5748291108757257
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6295418739318848,
+              "macro_f1": 0.5819331407546997,
+              "present_class_macro_f1": 0.5819331645965576,
+              "macro_recall": 0.588832700625062
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2069,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5074915289878845,
+              "macro_f1": 0.4099816381931305,
+              "present_class_macro_f1": 0.4099816806614399,
+              "macro_recall": 0.38925938196480275
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.517158031463623,
+              "macro_f1": 0.42488613724708557,
+              "present_class_macro_f1": 0.42488612458109853,
+              "macro_recall": 0.40624516308307645
+            }
+          }
+        }
+      }
+    },
+    "tuned": {
+      "text": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.04685157537460327,
+        "gain_correlation": 0.00199056975543499,
+        "any_overlap": {
+          "n": 717,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6569037437438965,
+              "macro_f1": 0.5999782085418701,
+              "present_class_macro_f1": 0.599978183209896,
+              "macro_recall": 0.6169907286763191
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6708507537841797,
+              "macro_f1": 0.6220656037330627,
+              "present_class_macro_f1": 0.6220655754208565,
+              "macro_recall": 0.6517253533005715
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2618,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5244461297988892,
+              "macro_f1": 0.4463788568973541,
+              "present_class_macro_f1": 0.446378842741251,
+              "macro_recall": 0.4212628550827503
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.5366691946983337,
+              "macro_f1": 0.46972304582595825,
+              "present_class_macro_f1": 0.4697230324149132,
+              "macro_recall": 0.45198544561862947
+            }
+          }
+        }
+      },
+      "image": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.09868815541267395,
+        "gain_correlation": -0.013032040558755398,
+        "any_overlap": {
+          "n": 1266,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6271721720695496,
+              "macro_f1": 0.5751574635505676,
+              "present_class_macro_f1": 0.5751574382185936,
+              "macro_recall": 0.5748291108757257
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6350710988044739,
+              "macro_f1": 0.5877448916435242,
+              "present_class_macro_f1": 0.5877448979765176,
+              "macro_recall": 0.5998688939958811
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2069,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5074915289878845,
+              "macro_f1": 0.4099816381931305,
+              "present_class_macro_f1": 0.4099816806614399,
+              "macro_recall": 0.38925938196480275
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.5229579210281372,
+              "macro_f1": 0.4420168995857239,
+              "present_class_macro_f1": 0.44201688915491105,
+              "macro_recall": 0.4265833519399166
+            }
+          }
+        }
+      }
+    },
+    "latency_matched": {
+      "text": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.04685157537460327,
+        "gain_correlation": 0.00199056975543499,
+        "any_overlap": {
+          "n": 717,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6569037437438965,
+              "macro_f1": 0.5999782085418701,
+              "present_class_macro_f1": 0.599978183209896,
+              "macro_recall": 0.6169907286763191
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6708507537841797,
+              "macro_f1": 0.6220656037330627,
+              "present_class_macro_f1": 0.6220655754208565,
+              "macro_recall": 0.6517253533005715
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2618,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5244461297988892,
+              "macro_f1": 0.4463788568973541,
+              "present_class_macro_f1": 0.446378842741251,
+              "macro_recall": 0.4212628550827503
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.5366691946983337,
+              "macro_f1": 0.46972304582595825,
+              "present_class_macro_f1": 0.4697230324149132,
+              "macro_recall": 0.45198544561862947
+            }
+          }
+        }
+      },
+      "image": {
+        "queries": 3335,
+        "mean_semantic_precision_against_in_edges": 0.09868815541267395,
+        "gain_correlation": -0.013032040558755398,
+        "any_overlap": {
+          "n": 1266,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.6271721720695496,
+              "macro_f1": 0.5751574635505676,
+              "present_class_macro_f1": 0.5751574382185936,
+              "macro_recall": 0.5748291108757257
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.6350710988044739,
+              "macro_f1": 0.5877448916435242,
+              "present_class_macro_f1": 0.5877448979765176,
+              "macro_recall": 0.5998688939958811
+            }
+          }
+        },
+        "no_overlap": {
+          "n": 2069,
+          "metrics": {
+            "anchor": {
+              "accuracy": 0.5074915289878845,
+              "macro_f1": 0.4099816381931305,
+              "present_class_macro_f1": 0.4099816806614399,
+              "macro_recall": 0.38925938196480275
+            },
+            "retrieval_fusion": {
+              "accuracy": 0.5229579210281372,
+              "macro_f1": 0.4420168995857239,
+              "present_class_macro_f1": 0.44201688915491105,
+              "macro_recall": 0.4265833519399166
+            }
+          }
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "cache/afc4f2f9c3e5943e5732/b897ad7c7b962501f6ac/predictions/46.pt": "54ac4540654b0a18f5eb840aebb03607897ccefddaac4c24e763ce44f135c848"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "identity": "e66fae3c09f8db81a9b5",
+  "label": "ST06",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "hypotheses_sha256": "798379a2d019d0b29d5d62a1f20dbed197602938e7b454796b09590fcaec59d5"
+  },
+  "metrics": {
+    "scope": "Prospective contrasts for a future confirmation split",
+    "primary_metric": "macro_f1",
+    "secondary_metric": "accuracy",
+    "practical_margin": 0.005,
+    "paired_unit": "dataset × encoder × data split × training seed",
+    "independent_unit_for_cross_dataset_inference": "dataset",
+    "multiplicity": "Holm over the prespecified primary contrasts",
+    "contrasts": [
+      {
+        "id": "H01",
+        "test": "CNV",
+        "reference": "Strongest common-protocol baseline selected on discovery validation",
+        "direction": "greater"
+      },
+      {
+        "id": "H02",
+        "test": "CNV",
+        "reference": "Frozen SIGN + Diverse",
+        "direction": "greater"
+      },
+      {
+        "id": "H03",
+        "test": "Frozen SIGN + Diverse",
+        "reference": "Six Diverse-only members matched by trainable parameter count",
+        "direction": "greater"
+      },
+      {
+        "id": "H04",
+        "test": "CNV",
+        "reference": "Independently trained Local + Clean + Retrieval",
+        "direction": "greater"
+      },
+      {
+        "id": "H05",
+        "test": "Original Clean repair + refit",
+        "reference": "Identity features + identical Diverse refit",
+        "direction": "greater"
+      }
+    ],
+    "confirmation_requirements": [
+      "Seal split assignments and architecture, hyperparameter, encoder and fusion choices before scoring.",
+      "Select strongest comparators using discovery validation metrics.",
+      "Retain paired node predictions and train/validation/test node IDs.",
+      "Treat the saved splits 42 and 991 as existing evidence for these newly specified contrasts."
+    ]
+  },
+  "artifacts": {}
+}

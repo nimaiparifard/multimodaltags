@@ -1,0 +1,81 @@
+{
+  "identity": "106d9c2105492e0cea46",
+  "label": "G04 Movies/roberta-clip split=2027 seed=45",
+  "protocol": {
+    "code_manifest": "manifests/ca6cac0fe6c9dfc71f1e.json",
+    "runtime": {
+      "device": "cuda",
+      "torch": "2.7.1+cu128",
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "gpu": "NVIDIA GeForce RTX 5070",
+      "dependencies": {
+        "numpy": "2.3.2",
+        "scipy": "1.16.1",
+        "scikit-learn": "1.7.1",
+        "matplotlib": "3.10.5"
+      }
+    },
+    "inputs": {
+      "Movies_roberta_base_512_mean.npy": "38cc09ef3192eac8a022303fd48a9954bea9c3064078846aa5d2db31e137eece",
+      "Movies_openai_clip-vit-large-patch14.npy": "c422191f1a7cdc85598f00b52e0f60a02f65d6a48548e9c42a8530b3e572dfeb",
+      "topology.npz": "d48887b029bf2f394f2edd98dfbf7c57a1a76b576b9d73d3be48f3e885394117"
+    },
+    "epochs": 120,
+    "split": 2027,
+    "seed": 45,
+    "anchor": {
+      "hidden": 160,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "hops": 4
+    }
+  },
+  "metrics": {
+    "independent": {
+      "sign": {
+        "accuracy": 0.5556221604347229,
+        "macro_f1": 0.5094653964042664,
+        "parameters": 1279260,
+        "training_seconds": 6.187387199955992
+      },
+      "diverse": {
+        "accuracy": 0.5367316603660583,
+        "macro_f1": 0.48580437898635864,
+        "parameters": 1114770,
+        "training_seconds": 24.377210200065747
+      },
+      "mixed": {
+        "accuracy": 0.5574212670326233,
+        "macro_f1": 0.5109106302261353,
+        "parameters": 2394030,
+        "training_seconds": 30.56459740002174
+      }
+    },
+    "shared": {
+      "sign": {
+        "accuracy": 0.5556221604347229,
+        "macro_f1": 0.508819580078125,
+        "parameters": 1279260,
+        "training_seconds": 6.2174449999583885
+      },
+      "diverse": {
+        "accuracy": 0.5418291091918945,
+        "macro_f1": 0.49037113785743713,
+        "parameters": 1114695,
+        "training_seconds": 24.402583900024183
+      },
+      "mixed": {
+        "accuracy": 0.5589205622673035,
+        "macro_f1": 0.5089935064315796,
+        "parameters": 2393955,
+        "training_seconds": 30.62002889998257
+      }
+    }
+  },
+  "artifacts": {
+    "predictions/106d9c2105492e0cea46.pt": "b4e8216c5095abe11a0ef76b8aacd11081dfe58888548598294e0be288e4e734"
+  }
+}
